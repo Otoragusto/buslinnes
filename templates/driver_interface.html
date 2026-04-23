@@ -1,0 +1,1509 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Buslinnes - Panel del Conductor</title>
+  <!--Favicon-->
+    <link rel="apple-touch-icon" sizes="180x180" href="/buslinnes/mkcert/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="/buslinnes/mkcert/favicon.ico">
+    <link rel="icon" type="image/png" sizes="16x16" href="/buslinnes/mkcert/favicon.ico">
+  <!-- OneSignal Notificaciones Push -->
+  <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+  <script>
+    window.OneSignalDeferred = window.OneSignalDeferred || [];
+    window.OneSignalInstance = null;
+    
+    OneSignalDeferred.push(async function(OneSignal) {
+      try {
+        const appBasePath = window.location.pathname.startsWith('/buslinnes/') ? '/buslinnes' : '';
+        const swScope = appBasePath ? appBasePath + '/' : '/';
+        const swPath = (appBasePath || '') + '/OneSignalSDKWorker.js';
+        const swUpdaterPath = (appBasePath || '') + '/OneSignalSDKUpdaterWorker.js';
+        
+        await OneSignal.init({
+          appId: "5f5d1290-a2ef-43ce-866d-d2efefec6041",
+          safari_web_id: "web.onesignal.auto.0e731bf1-0f8d-4c8c-8593-03e4c907000a",
+          allowLocalhostAsSecureOrigin: true,
+          serviceWorkerParam: { scope: swScope },
+          serviceWorkerPath: swPath,
+          serviceWorkerUpdaterPath: swUpdaterPath,
+        });
+        
+        window.OneSignalInstance = OneSignal;
+        
+        const checkAndRequestPermission = async () => {
+          try {
+            const currentPermission = await OneSignal.Notifications.permission;
+            if (currentPermission === false) {
+              const result = await OneSignal.Notifications.requestPermission();
+            } else {
+            }
+          } catch (e) {
+            console.warn('Error al solicitar permisos de notificación:', e.message);
+            document.body.addEventListener('click', async function requestOnClick() {
+              try {
+                await OneSignal.Notifications.requestPermission();
+                document.body.removeEventListener('click', requestOnClick);
+              } catch (err) {
+                console.warn('Usuario rechazó permisos de notificación');
+              }
+            }, { once: true });
+          }
+        };
+        
+        setTimeout(checkAndRequestPermission, 500);
+        
+        var token = typeof localStorage !== 'undefined' && localStorage.getItem('jwt_token');
+        if (token) {
+          try {
+            var base64Url = token.split('.')[1];
+            var base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+            var json = JSON.parse(decodeURIComponent(atob(base64).split('').map(function(c) {
+              return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+            }).join('')));
+            if (json.id_usuario) {
+              await OneSignal.login(String(json.id_usuario));
+            }
+            if (json.id_rol) {
+              try {
+                if (OneSignal.User && typeof OneSignal.User.addTag === 'function') {
+                  await OneSignal.User.addTag("rol_id", String(json.id_rol));
+                } else {
+                  console.warn('⚠️ OneSignal.User.addTag no disponible. Disponibles:', Object.keys(OneSignal.User || {}));
+                }
+              } catch (tagError) {
+                console.error('Error al asignar rol:', tagError);
+                console.warn('Métodos disponibles en OneSignal.User:', Object.keys(OneSignal.User || {}));
+              }
+            }
+          } catch (e) {
+            console.error('Error al configurar usuario/rol:', e);
+          }
+        }
+      } catch (error) {
+        console.error('Error al inicializar OneSignal:', error);
+      }
+    });
+  </script>
+  
+  <link rel="stylesheet" href="/buslinnes/assets/fontawesome/css/all.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <link rel="stylesheet" href="/buslinnes/assets/css/_variables.css">
+  <link rel="stylesheet" href="/buslinnes/assets/css/driver.css?v=20260317">
+  <script src="/buslinnes/assets/js/darkmode.js" defer></script>
+  <script src="/buslinnes/assets/js/branding-runtime.js" defer></script>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="header-container">
+        <div class="header-left">
+          <div class="logo">
+            <div class="logo-icon">
+              <img class="logo-img" src="/buslinnes/assets/img/logomorado.svg" alt="Buslinnes Logo">
+            </div>
+          </div>
+          <div class="separator"></div>
+          <div class="search-box">
+            <input type="text" id="searchInput" class="search-input" placeholder="Buscar rutas..." aria-label="Buscar rutas">
+            <i class="fas fa-search search-icon"></i>
+          </div>
+          <button id="darkToggle" class="dark-toggle" type="button" aria-label="Cambiar modo oscuro">
+            <i class="fas fa-moon"></i>
+          </button>
+          <button id="mobileMenuToggle" class="burger-toggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="mobileMenu">
+            <i class="fas fa-bars"></i>
+          </button>
+        </div>
+        <div class="header-right">
+<<<<<<< HEAD
+          <a id="goPassengerFromDriver" href="/buslinnes/templates/passenger_interface.html?from=driver" class="btn btn-light" title="Ir a interfaz de pasajero">
+=======
+          <a href="/buslinnes/templates/passenger_interface.html" class="btn btn-light" title="Ir a interfaz de pasajero">
+>>>>>>> 3f44c5bc5129637249cbc59fd8dbc98f1855907e
+            <i class="fas fa-user"></i>
+            <span>Pasajero</span>
+          </a>
+          <a href="/buslinnes/src/notificaciones_conductor/listar_notificaciones_conductor.php" class="btn btn-light notif-bell" title="Ver mis notificaciones">
+            <i class="fas fa-bell"></i>
+            <span class="notif-dot"></span>
+          </a>
+          <div class="user-profile">
+            <div class="user-avatar" id="userAvatar">CD</div>
+            <div class="user-info">
+              <div class="user-name" id="userName">Cargando...</div>
+              <div class="user-role"><strong id="userRole">CONDUCTOR</strong></div>
+            </div>
+          </div>
+          <a href="/buslinnes/public/logout.php" class="btn btn-primary logout-desktop">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Cerrar Sesión</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <div id="mobileMenuBackdrop" class="mobile-menu-backdrop" aria-hidden="true"></div>
+    <nav id="mobileMenu" class="mobile-menu" aria-hidden="true">
+      <div class="mobile-menu-header">
+        <span>Menú</span>
+        <button id="mobileMenuClose" class="mobile-menu-close" type="button" aria-label="Cerrar menú">
+          <i class="fas fa-times"></i>
+        </button>
+      </div>
+      <div class="mobile-profile">
+        <div class="user-avatar" id="userAvatarMobile">CD</div>
+        <div class="user-info">
+          <div class="user-name" id="userNameMobile">Conductor</div>
+          <div class="user-role"><strong id="userRoleMobile">CONDUCTOR</strong></div>
+        </div>
+      </div>
+      <div class="mobile-menu-actions">
+        <button id="darkToggleMobile" class="mobile-menu-item mobile-theme-toggle" type="button" aria-label="Cambiar modo oscuro" aria-pressed="false">
+          <div class="icon-circle">
+            <i class="fas fa-moon"></i>
+          </div>
+          <span>Modo oscuro</span>
+          <i class="fas fa-chevron-right"></i>
+        </button>
+        <a href="/buslinnes/src/notificaciones_conductor/listar_notificaciones_conductor.php" class="mobile-menu-item">
+          <div class="icon-circle">
+            <i class="fas fa-bell"></i>
+            <span class="notif-dot"></span>
+          </div>
+          <span>Notificaciones</span>
+          <i class="fas fa-chevron-right"></i>
+        </a>
+<<<<<<< HEAD
+        <a id="goPassengerFromDriverMobile" href="/buslinnes/templates/passenger_interface.html?from=driver" class="mobile-menu-item">
+=======
+        <a href="/buslinnes/templates/passenger_interface.html" class="mobile-menu-item">
+>>>>>>> 3f44c5bc5129637249cbc59fd8dbc98f1855907e
+          <div class="icon-circle">
+            <i class="fas fa-user"></i>
+          </div>
+          <span>Interfaz pasajero</span>
+          <i class="fas fa-chevron-right"></i>
+        </a>
+        <a href="/buslinnes/public/logout.php" class="mobile-menu-item">
+          <div class="icon-circle logout-icon">
+            <i class="fas fa-sign-out-alt"></i>
+          </div>
+          <span>Cerrar Sesión</span>
+          <i class="fas fa-chevron-right"></i>
+        </a>
+      </div>
+    </nav>
+
+    <main class="main-content">
+      <div class="routes-map-layout routes-map-layout-driver">
+        <!-- Sidebar flotante para mostrar solo la ruta asignada -->
+        <aside class="routes-sidebar routes-sidebar-floating" id="routes-list-container">
+          <div id="routes-list" class="routes-list-driver"></div>
+        </aside>
+
+        <section class="map-section map-section-fill">
+          <div id="map-placeholder" class="map-placeholder">
+            <div class="placeholder-content">
+              <div class="map-emoji">📍</div>
+              <h2>Selecciona o busca una ruta</h2>
+              <p>Usa el campo de búsqueda o el listado para visualizarla en el mapa.</p>
+            </div>
+          </div>
+
+          <div id="map-container" class="hidden"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="profileAlertModal" class="profile-alert-modal" aria-hidden="true">
+    <div class="profile-alert-modal__backdrop" data-profile-modal-close></div>
+    <div class="profile-alert-modal__dialog" role="dialog" aria-modal="true" aria-labelledby="profileAlertModalTitle">
+      <button type="button" class="profile-alert-modal__close" aria-label="Cerrar" data-profile-modal-close>&times;</button>
+      <div class="profile-alert-modal__content">
+        <span class="profile-alert-modal__badge"><i class="fas fa-exclamation-triangle"></i> Perfil pendiente</span>
+        <h2 class="profile-alert-modal__title" id="profileAlertModalTitle">Debes completar tu perfil profesional</h2>
+        <p class="profile-alert-modal__text">Tu ficha de conductor aún no está completa. Antes de continuar, revisa y actualiza tu información profesional.</p>
+        <div class="profile-alert-modal__actions">
+          <button type="button" class="profile-alert-modal__btn profile-alert-modal__btn--secondary" id="profileAlertLogoutBtn">Cerrar sesión</button>
+          <button type="button" class="profile-alert-modal__btn profile-alert-modal__btn--primary" id="profileAlertAcceptBtn">Completar perfil</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  <script src="/buslinnes/assets/js/security.js"></script>
+  <script src="/buslinnes/assets/js/app_lockdown.js"></script>
+  <script src="/buslinnes/assets/js/driver_incidente_toast.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+    const API_URL = '/buslinnes/src/rutas/api_listar_rutas.php';
+    const API_ASSIGNED_ROUTE = '/buslinnes/src/conductores/api_perfil_conductor.php';
+    const DRIVER_PROFILE_URL = '/buslinnes/templates/driver_professional_profile.html';
+    const colores = ['#2563eb','#dc2626','#16a34a','#ca8a04','#7c3aed','#9333ea','#ea580c','#0891b2'];
+    let routes = [];
+    let selectedRoute = null;
+    let map = null;
+    let currentTileLayer = null;
+    let activeRouteLayerGroup = null;
+    let conductorId = null;
+    let conductorEmail = null;
+    let jwtPayload = null;
+    const CACHE_KEY_ROUTES = 'buslinnes_routes_cache';
+    const CACHE_KEY_ASSIGNED = 'buslinnes_assigned_route_cache';
+    const CACHE_EXPIRY = 5 * 60 * 1000; // 5 minutos
+
+    const routesListContainer = document.getElementById('routes-list-container');
+    const mapPlaceholder = document.getElementById('map-placeholder');
+    const mapContainer = document.getElementById('map-container');
+    const profileAlertModal = document.getElementById('profileAlertModal');
+    const profileAlertAcceptBtn = document.getElementById('profileAlertAcceptBtn');
+    const profileAlertLogoutBtn = document.getElementById('profileAlertLogoutBtn');
+    const logoutUrl = '/buslinnes/public/logout.php';
+
+    function toNumber(value) {
+      if (value === null || value === undefined) return null;
+      if (typeof value === 'number') return Number.isFinite(value) ? value : null;
+      const normalized = String(value).trim().replace(',', '.');
+      if (!normalized) return null;
+      const n = Number(normalized);
+      return Number.isFinite(n) ? n : null;
+    }
+
+<<<<<<< HEAD
+    function timeStringToMinutes(value) {
+      if (!value) return null;
+      const text = String(value).trim();
+      const match = text.match(/^(\d{1,2}):(\d{2})/);
+      if (!match) return null;
+      const h = Number(match[1]);
+      const m = Number(match[2]);
+      if (!Number.isInteger(h) || !Number.isInteger(m) || h < 0 || h > 23 || m < 0 || m > 59) {
+        return null;
+      }
+      return h * 60 + m;
+    }
+
+    function isGpsVisibleBySchedule(route) {
+      if (!route) return false;
+      const start = timeStringToMinutes(route.hora_inicio);
+      const end = timeStringToMinutes(route.hora_final);
+      if (start === null || end === null) return true;
+      const now = new Date();
+      const nowMinutes = now.getHours() * 60 + now.getMinutes();
+      if (start === end) return true;
+      if (start < end) return nowMinutes >= start && nowMinutes < end;
+      return nowMinutes >= start || nowMinutes < end;
+    }
+
+=======
+>>>>>>> 3f44c5bc5129637249cbc59fd8dbc98f1855907e
+    // Decodificar JWT una sola vez
+    function decodeJWT() {
+      const token = localStorage.getItem('jwt_token');
+      if (!token || jwtPayload) return jwtPayload;
+      try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        jwtPayload = JSON.parse(decodeURIComponent(atob(base64).split('').map(function(c) {
+          return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join('')));
+        return jwtPayload;
+      } catch (e) {
+        console.error('Error decodificando JWT:', e);
+        return null;
+      }
+    }
+
+    // Extraer datos del JWT una sola vez
+    const decoded = decodeJWT();
+    conductorId = decoded ? (decoded.id_usuario || decoded.id_conductor || decoded.sub) : null;
+    conductorEmail = decoded ? (decoded.email || decoded.correo) : null;
+
+    const mapUrls = {
+      light: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+      dark: 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png'
+    };
+
+    // Sistema de caché
+    function getCache(key) {
+      try {
+        const data = sessionStorage.getItem(key);
+        if (!data) return null;
+        const parsed = JSON.parse(data);
+        if (Date.now() - parsed.timestamp > CACHE_EXPIRY) {
+          sessionStorage.removeItem(key);
+          return null;
+        }
+        return parsed.value;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function setCache(key, value) {
+      try {
+        sessionStorage.setItem(key, JSON.stringify({
+          value,
+          timestamp: Date.now()
+        }));
+      } catch (e) {
+        console.warn('Error guardando en caché:', e);
+      }
+    }
+
+    function updateMapTheme() {
+      if (!map) return;
+      const isDark = document.body.classList.contains('dark');
+      const mapUrl = isDark ? mapUrls.dark : mapUrls.light;
+      const attribution = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors' + (isDark ? ' | &copy; <a href="https://carto.com/">CARTO</a>' : '');
+      if (currentTileLayer) map.removeLayer(currentTileLayer);
+      currentTileLayer = L.tileLayer(mapUrl, { attribution, maxZoom: 19 }).addTo(map);
+    }
+
+    function clearActiveRouteVisualization() {
+      if (map && activeRouteLayerGroup) {
+        try {
+          map.removeLayer(activeRouteLayerGroup);
+        } catch (_) {}
+      }
+      activeRouteLayerGroup = null;
+    }
+
+    function openProfileAlertModal() {
+      if (!profileAlertModal) return;
+      profileAlertModal.classList.add('active');
+      profileAlertModal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-open');
+    }
+
+    function closeProfileAlertModal() {
+      if (!profileAlertModal) return;
+      profileAlertModal.classList.remove('active');
+      profileAlertModal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('modal-open');
+    }
+
+    if (profileAlertModal) {
+      profileAlertModal.addEventListener('click', (event) => {
+        if (event.target && event.target.hasAttribute('data-profile-modal-close')) {
+          closeProfileAlertModal();
+        }
+      });
+    }
+
+    if (profileAlertAcceptBtn) {
+      profileAlertAcceptBtn.addEventListener('click', () => {
+        window.location.href = DRIVER_PROFILE_URL;
+      });
+    }
+
+    if (profileAlertLogoutBtn) {
+      profileAlertLogoutBtn.addEventListener('click', async () => {
+        try {
+          if (window.OneSignalInstance) {
+            await window.OneSignalInstance.logout();
+          }
+        } catch (error) {
+          console.warn('No se pudo desconectar OneSignal antes del logout:', error);
+        }
+
+        try {
+          localStorage.removeItem('jwt_token');
+        } catch (error) {
+          // Ignorar si localStorage no está disponible.
+        }
+
+        window.location.href = logoutUrl;
+      });
+    }
+
+    const observer = new MutationObserver((mutations) => {
+      mutations.forEach((mutation) => {
+        if (mutation.type === 'attributes' && mutation.attributeName === 'class') updateMapTheme();
+      });
+    });
+    observer.observe(document.body, { attributes: true });
+
+    // Normalizar respuesta API
+    function normalizeRouteResponse(data) {
+      if (!Array.isArray(data)) {
+        if (data && data.data && Array.isArray(data.data)) return data.data;
+        if (data && data.rutas && Array.isArray(data.rutas)) return data.rutas;
+        return [];
+      }
+      return data;
+    }
+
+    // Convertir datos crudos a formato de ruta
+    function formatRoute(r, idx) {
+      return {
+        id: r.id_ruta,
+        number: String(r.id_ruta),
+        name: r.nom_ruta,
+        description: `${r.inicio_ruta} → ${r.fin_ruta}`,
+        inicio_ruta: r.inicio_ruta,
+        fin_ruta: r.fin_ruta,
+<<<<<<< HEAD
+        hora_inicio: r.hora_inicio || null,
+        hora_final: r.hora_final || null,
+=======
+>>>>>>> 3f44c5bc5129637249cbc59fd8dbc98f1855907e
+        buses: Number(r.buses_count) || 0,
+        frequency: '',
+        color: colores[idx % colores.length],
+        colorClass: `route-color-${idx % colores.length}`,
+        inicio_lat: toNumber(r.inicio_lat),
+        inicio_lng: toNumber(r.inicio_lng),
+        fin_lat: toNumber(r.fin_lat),
+        fin_lng: toNumber(r.fin_lng),
+        waypoints: r.waypoints || []
+      };
+    }
+
+    async function fetchRoutes() {
+      // Intentar utilizar caché
+      const cached = getCache(CACHE_KEY_ROUTES);
+      if (cached) {
+        routes = cached;
+        renderRoutes(true);
+        return;
+      }
+
+      try {
+        const response = await securityHelper.get(API_URL);
+        let data = await response.json();
+        data = normalizeRouteResponse(data);
+        
+        routes = data.map((r, idx) => formatRoute(r, idx));
+        setCache(CACHE_KEY_ROUTES, routes);
+        renderRoutes(true);
+      } catch (e) {
+        console.error('Error fetching routes:', e);
+        routes = [];
+        renderRoutes(true);
+      }
+    }
+
+    async function fetchAssignedRoute() {
+      if (!conductorId && !conductorEmail) {
+        console.warn('No conductor ID ni correo disponible');
+<<<<<<< HEAD
+        return [];
+=======
+        return null;
+>>>>>>> 3f44c5bc5129637249cbc59fd8dbc98f1855907e
+      }
+
+      // Verificar caché
+      const cached = getCache(CACHE_KEY_ASSIGNED);
+      if (cached) {
+        return cached;
+      }
+
+      let query = conductorId 
+        ? '?id_usuario=' + encodeURIComponent(conductorId)
+        : '?email_conductor=' + encodeURIComponent(conductorEmail);
+
+      try {
+<<<<<<< HEAD
+        // Usar el nuevo API que devuelve TODAS las rutas asignadas
+        const apiUrl = '/buslinnes/src/rutas/api_rutas_conductor.php' + query;
+        const response = await securityHelper.get(apiUrl);
+        const payload = await response.json();
+
+        if (payload.success && Array.isArray(payload.data) && payload.data.length > 0) {
+          // Convertir respuesta a formato de rutas con colores
+          const result = payload.data.map((rutaData, idx) => ({
+=======
+        const response = await securityHelper.get(API_ASSIGNED_ROUTE + query);
+        const responseText = await response.text();
+
+        if (!response.ok) {
+          console.warn('fetchAssignedRoute: respuesta no OK', response.status);
+          return null;
+        }
+
+        let data = JSON.parse(responseText);
+        const rutaData = data && (data.ruta_asignada || data);
+        const busData = data && (data.bus_asignado || {});
+        const waypointsData = data && (data.waypoints_ruta || []);
+
+        if (rutaData && rutaData.id_ruta) {
+          const result = {
+>>>>>>> 3f44c5bc5129637249cbc59fd8dbc98f1855907e
+            id: rutaData.id_ruta,
+            number: String(rutaData.id_ruta),
+            name: rutaData.nom_ruta,
+            description: `${rutaData.inicio_ruta} → ${rutaData.fin_ruta}`,
+            inicio_ruta: rutaData.inicio_ruta,
+            fin_ruta: rutaData.fin_ruta,
+<<<<<<< HEAD
+            hora_inicio: rutaData.hora_inicio || null,
+            hora_final: rutaData.hora_final || null,
+            buses: 1,
+            frequency: '',
+            color: colores[idx % colores.length],
+            colorClass: `route-color-${idx % colores.length}`,
+=======
+            buses: 1,
+            frequency: '',
+            color: colores[0],
+            colorClass: 'route-color-0',
+>>>>>>> 3f44c5bc5129637249cbc59fd8dbc98f1855907e
+            inicio_lat: toNumber(rutaData.inicio_lat),
+            inicio_lng: toNumber(rutaData.inicio_lng),
+            fin_lat: toNumber(rutaData.fin_lat),
+            fin_lng: toNumber(rutaData.fin_lng),
+<<<<<<< HEAD
+            waypoints: Array.isArray(rutaData.waypoints) ? rutaData.waypoints : [],
+            bus_info: rutaData.bus_info || {}
+          }));
+          
+          setCache(CACHE_KEY_ASSIGNED, result);
+          return result;
+        }
+        return [];
+      } catch (e) {
+        console.error('Error obteniendo rutas asignadas:', e);
+        return [];
+=======
+            waypoints: Array.isArray(waypointsData) ? waypointsData : [],
+            bus_info: busData
+          };
+          setCache(CACHE_KEY_ASSIGNED, result);
+          return result;
+        }
+        return null;
+      } catch (e) {
+        console.error('Error obteniendo ruta asignada:', e);
+        return null;
+>>>>>>> 3f44c5bc5129637249cbc59fd8dbc98f1855907e
+      }
+    }
+
+    // delegación de clic a los items: más robusto que listeners individuales
+    routesListContainer.addEventListener('click', e => {
+      const item = e.target.closest('.route-item');
+      if (!item) return;
+      const id = item.dataset.routeId;
+      const found = routes.find(r => String(r.id) === String(id));
+      if (found) {
+<<<<<<< HEAD
+        clearRealtimeBusMarkers();
+        if (busUpdateInterval) clearInterval(busUpdateInterval);
+=======
+>>>>>>> 3f44c5bc5129637249cbc59fd8dbc98f1855907e
+        handleRouteSelect(found);
+      }
+    });
+
+<<<<<<< HEAD
+    // renderRoutes puede mostrar todas las rutas asignadas (modo por defecto) o todas las disponibles
+=======
+    // renderRoutes puede mostrar sólo la ruta asignada (modo por defecto) o todas
+>>>>>>> 3f44c5bc5129637249cbc59fd8dbc98f1855907e
+    function renderRoutes(showAll = false) {
+      routesListContainer.innerHTML = '';
+      
+      if (!Array.isArray(routes)) {
+        console.error('routes no es un array:', routes);
+        routes = [];
+      }
+      
+<<<<<<< HEAD
+      if (routes.length > 0) {
+        // Mostrar TODAS las rutas (asignadas o disponibles según showAll)
+        routes.forEach((r, idx) => {
+=======
+      if (showAll) {
+        routes.forEach(r => {
+>>>>>>> 3f44c5bc5129637249cbc59fd8dbc98f1855907e
+          const el = document.createElement('div');
+          const isSelected = selectedRoute && selectedRoute.id === r.id;
+          el.className = `route-item route-item-compact ${r.colorClass || ''} ${isSelected ? 'selected' : ''}`;
+          el.dataset.routeId = r.id;
+          
+          // Agregar label "Mi Ruta Asignada" si es la primera y no estamos en modo showAll
+          const assignedLabel = !showAll && idx === 0 ? '<div class="assigned-route-label">Mis Rutas Asignadas</div>' : '';
+          
+          el.innerHTML = `
+            <div class="route-header route-header-compact">
+              <div class="route-info">
+                ${assignedLabel}
+                <div class="route-number route-number-compact"><i class="fas fa-bus" aria-hidden="true"></i></div>
+                <div class="route-details">
+                  <h3 class="route-title-compact">${r.name}</h3>
+                  <p class="route-desc-text">${r.description}</p>
+<<<<<<< HEAD
+                  ${r.bus_info && r.bus_info.id_bus ? `<p class="route-desc-text">Bus: ${r.bus_info.id_bus}</p>` : ''}
+=======
+                </div>
+              </div>
+            </div>`;
+          el.addEventListener('click', () => handleRouteSelect(r));
+          routesListContainer.appendChild(el);
+        });
+      } else {
+        if (routes.length > 0) {
+          const route = routes[0];
+          const routeElement = document.createElement('div');
+          routeElement.className = `route-item route-item-compact selected ${route.colorClass || ''}`;
+          routeElement.dataset.routeId = route.id;
+          routeElement.innerHTML = `
+            <div class="route-header route-header-compact">
+              <div class="route-info">
+                <div class="assigned-route-label">Mi Ruta Asignada</div>
+                <div class="route-number route-number-compact"><i class="fas fa-bus" aria-hidden="true"></i></div>
+                <div class="route-details">
+                  <h3 class="route-title-compact">${route.name}</h3>
+                  <p class="route-desc-text">${route.description}</p>
+                  ${route.bus_info && route.bus_info.id_bus ? `<p class="route-desc-text">Bus: ${route.bus_info.id_bus}</p>` : ''}
+>>>>>>> 3f44c5bc5129637249cbc59fd8dbc98f1855907e
+                </div>
+              </div>
+            </div>
+          `;
+          el.addEventListener('click', () => {
+            clearRealtimeBusMarkers();
+            if (busUpdateInterval) clearInterval(busUpdateInterval);
+            handleRouteSelect(r);
+          });
+          routesListContainer.appendChild(el);
+        });
+        
+        // Si no hay ruta seleccionada aún, seleccionar la primera
+        if (!selectedRoute && routes.length > 0) {
+          handleRouteSelect(routes[0]);
+        }
+      } else {
+        routesListContainer.innerHTML = '<div class="route-empty-state">No tienes ruta asignada actualmente.</div>';
+      }
+    }
+
+    // Renderizar mapa de la ruta
+    async function handleRouteSelect(route) {
+<<<<<<< HEAD
+      // Dejar de enviar posición del teléfono (no borra BD: el GPS del bus sigue vía api_guardar_gps)
+      pauseLocationSharing();
+      
+=======
+>>>>>>> 3f44c5bc5129637249cbc59fd8dbc98f1855907e
+      selectedRoute = route;
+      const allRouteItems = document.querySelectorAll('#routes-list .route-item');
+      allRouteItems.forEach(el => {
+        el.classList.toggle('selected', String(el.dataset.routeId) === String(route.id));
+      });
+      
+      mapPlaceholder.classList.add('hidden');
+      mapContainer.classList.remove('hidden');
+
+      const startLat = toNumber(route.inicio_lat);
+      const startLng = toNumber(route.inicio_lng);
+      const endLat = toNumber(route.fin_lat);
+      const endLng = toNumber(route.fin_lng);
+
+      if (startLat === null || startLng === null || endLat === null || endLng === null) {
+        console.warn('Ruta sin coordenadas válidas:', route);
+        mapPlaceholder.classList.remove('hidden');
+        mapContainer.classList.add('hidden');
+        mapPlaceholder.innerHTML = `
+          <div class="placeholder-content">
+            <div class="map-emoji">⚠️</div>
+            <h2>Ruta sin coordenadas</h2>
+            <p>La ruta "${route.name || route.id}" no tiene coordenadas válidas.</p>
+          </div>
+        `;
+        return;
+      }
+
+      map = window.buslinnesMap || null;
+      if (!map) {
+        map = L.map('map-container').setView([7.1193, -73.1227], 13);
+        window.buslinnesMap = map;
+      } else {
+        map.eachLayer(layer => {
+          if (layer instanceof L.TileLayer) return;
+          if (layer instanceof L.Marker && layer.options && layer.options.icon && layer.options.icon.options && layer.options.icon.options.className === 'user-location-icon') {
+            return;
+          }
+          map.removeLayer(layer);
+        });
+      }
+      
+      if (map && typeof map.invalidateSize === 'function') {
+        map.invalidateSize();
+      }
+      updateMapTheme();
+<<<<<<< HEAD
+      
+      // Limpiar buses anteriores y cargar nuevos
+      clearRealtimeBusMarkers();
+      stopBusRefreshLoop();
+      applyScheduledGpsBehavior();
+      if (!gpsScheduleInterval) {
+        gpsScheduleInterval = setInterval(applyScheduledGpsBehavior, 30000);
+=======
+      if (typeof maybeShowUserMarker === 'function') {
+        maybeShowUserMarker();
+      } else {
+>>>>>>> 3f44c5bc5129637249cbc59fd8dbc98f1855907e
+      }
+      
+
+      // Construir coordenadas OSRM
+      let osrmCoords = `${startLng},${startLat}`;
+      if (route.waypoints && route.waypoints.length > 0) {
+        route.waypoints.sort((a, b) => (a.orden || 0) - (b.orden || 0));
+        route.waypoints.forEach((wp, idx) => {
+          const wpLat = toNumber(wp.lat);
+          const wpLng = toNumber(wp.lng);
+          if (wpLat !== null && wpLng !== null) {
+            osrmCoords += `;${wpLng},${wpLat}`;
+          }
+        });
+      } else {
+      }
+      
+      osrmCoords += `;${endLng},${endLat}`;
+      const osrmUrl = `https://router.project-osrm.org/route/v1/driving/${osrmCoords}?overview=full&geometries=geojson`;
+      
+      try {
+        const resp = await fetch(osrmUrl);
+        const data = await resp.json();
+        
+        let coords;
+        if (data.code === 'Ok' && data.routes && data.routes[0]) {
+          coords = data.routes[0].geometry.coordinates.map(c => [c[1], c[0]]);
+        } else {
+          coords = [[startLat, startLng], [endLat, endLng]];
+        }
+        const poly = L.polyline(coords, { color: route.color, weight: 5 }).addTo(map);
+        map.fitBounds(poly.getBounds().pad(0.1));
+        
+        if (map && typeof map.invalidateSize === 'function') map.invalidateSize();
+        
+        L.circleMarker(coords[0], { radius: 6, color: '#4c1d95', fillColor: '#4c1d95', weight: 2 })
+          .addTo(map)
+          .bindPopup('<strong>Inicio de ruta</strong>');
+        L.circleMarker(coords[coords.length - 1], { radius: 6, color: 'red', fillColor: 'red', weight: 2 })
+          .addTo(map)
+          .bindPopup('<strong>Fin de ruta</strong>');
+        
+        if (route.waypoints && route.waypoints.length > 0) {
+          route.waypoints.forEach((wp, idx) => {
+            L.circleMarker([wp.lat, wp.lng], { 
+              radius: 5, 
+              color: '#FFA500', 
+              fillColor: '#FFA500', 
+              weight: 2 
+            }).bindPopup(`<strong>Parada ${idx + 1}</strong><br/>${wp.nombre || 'Parada'}`).addTo(map);
+          });
+        }
+      } catch (e) {
+        console.error('OSRM error:', e);
+        const coords = [[startLat, startLng], [endLat, endLng]];
+        const poly = L.polyline(coords, { color: route.color, weight: 5 }).addTo(map);
+        map.fitBounds(poly.getBounds().pad(0.1));
+      }
+    }
+
+<<<<<<< HEAD
+    // Cargar rutas iniciales: todas las rutas asignadas
+    async function loadInitialRouteView() {
+      const assignedRoutes = await fetchAssignedRoute();
+      if (Array.isArray(assignedRoutes) && assignedRoutes.length > 0) {
+        routes = assignedRoutes;
+        renderRoutes(false);
+        // Activar automáticamente el GPS para la primera ruta asignada
+        await handleRouteSelect(assignedRoutes[0]);
+        return;
+      }
+      // Si no hay rutas asignadas, mostrar mensaje
+=======
+    // Cargar ruta inicial: solo la ruta asignada
+    async function loadInitialRouteView() {
+      const assignedRoute = await fetchAssignedRoute();
+      if (assignedRoute) {
+        routes = [assignedRoute];
+        renderRoutes(false);
+        return;
+      }
+      // Si no hay ruta asignada, mostrar mensaje
+>>>>>>> 3f44c5bc5129637249cbc59fd8dbc98f1855907e
+      routesListContainer.innerHTML = '<div class="route-empty-state">No tienes ruta asignada actualmente.</div>';
+      mapPlaceholder.classList.remove('hidden');
+      mapContainer.classList.add('hidden');
+    }
+
+    async function loadDriverProfileStatus() {
+      try {
+        if (!conductorId && !conductorEmail) return;
+        const query = conductorId
+          ? '?id_usuario=' + encodeURIComponent(conductorId)
+          : '?email_conductor=' + encodeURIComponent(conductorEmail);
+        const response = await securityHelper.get(API_ASSIGNED_ROUTE + query);
+        if (!response.ok) return;
+        const data = await response.json();
+        const existePerfil = data && data.existe_perfil !== false;
+<<<<<<< HEAD
+        const perfilCompletoValue = data && (data.perfil_completado ?? data.perfil_completdo);
+        const perfilCompleto = String(perfilCompletoValue).toLowerCase();
+=======
+        const perfilCompleto = String(data && data.perfil_completdo).toLowerCase();
+>>>>>>> 3f44c5bc5129637249cbc59fd8dbc98f1855907e
+        if (!existePerfil || perfilCompleto === 'false' || perfilCompleto === '0') {
+          openProfileAlertModal();
+        }
+      } catch (error) {
+        console.warn('No se pudo verificar el estado del perfil del conductor:', error);
+      }
+    }
+
+    async function loadAssignedRouteView() {
+      const assignedRoute = await fetchAssignedRoute();
+      if (assignedRoute) {
+        routes = [assignedRoute];
+        renderRoutes(false);
+        return true;
+      }
+      routes = [];
+      routesListContainer.innerHTML = '<div class="route-empty-state">No tienes ruta asignada actualmente.</div>';
+      mapPlaceholder.classList.remove('hidden');
+      mapContainer.classList.add('hidden');
+      return false;
+    }
+
+    loadInitialRouteView();
+    loadDriverProfileStatus();
+
+    // botón para mostrar todas las rutas
+    const showAllBtn = document.getElementById('showAllRoutesBtn');
+    const showAssignedBtn = document.getElementById('showAssignedBtn');
+    
+    function syncRouteModeButtons(showAllMode) {
+      if (!showAllBtn || !showAssignedBtn) return;
+      showAssignedBtn.classList.toggle('hidden', !showAllMode);
+      showAllBtn.classList.toggle('hidden', showAllMode);
+    }
+
+    if (showAllBtn) {
+      showAllBtn.addEventListener('click', async () => {
+        await fetchRoutes();
+        renderRoutes(true);
+        clearActiveRouteVisualization();
+<<<<<<< HEAD
+        clearRealtimeBusMarkers();
+        stopBusRefreshLoop();
+        pauseLocationSharing(); // No borrar posición en servidor: solo dejar de enviar desde el teléfono
+        selectedRoute = null;
+        mapPlaceholder.classList.remove('hidden');
+        mapContainer.classList.add('hidden');
+        // Quitar ubicación del conductor del mapa
+        // if (typeof maybeShowUserMarker === 'function') maybeShowUserMarker();
+=======
+        selectedRoute = null;
+        mapPlaceholder.classList.remove('hidden');
+        mapContainer.classList.add('hidden');
+        if (typeof maybeShowUserMarker === 'function') maybeShowUserMarker();
+>>>>>>> 3f44c5bc5129637249cbc59fd8dbc98f1855907e
+        syncRouteModeButtons(true);
+      });
+    }
+    
+    if (showAssignedBtn) {
+      showAssignedBtn.addEventListener('click', async () => {
+        await loadAssignedRouteView();
+<<<<<<< HEAD
+        clearRealtimeBusMarkers();
+        stopBusRefreshLoop();
+        // Activar GPS si hay ruta asignada
+        if (selectedRoute) {
+          applyScheduledGpsBehavior();
+        }
+        // Quitar ubicación del conductor del mapa
+        // if (typeof maybeShowUserMarker === 'function') maybeShowUserMarker();
+=======
+        if (typeof maybeShowUserMarker === 'function') maybeShowUserMarker();
+>>>>>>> 3f44c5bc5129637249cbc59fd8dbc98f1855907e
+        syncRouteModeButtons(false);
+      });
+    }
+
+    syncRouteModeButtons(false);
+
+    const BUS_GPS_API = '/buslinnes/src/gps/api_guardar_gps.php';
+    const BUS_STATE_API = '/buslinnes/src/gps/api_listar_bus_estados.php';
+    let lastPhoneGpsSent = { t: 0, lat: null, lng: null };
+    function distanceMeters(lat1, lng1, lat2, lng2) {
+      const R = 6371000;
+      const p1 = (lat1 * Math.PI) / 180;
+      const p2 = (lat2 * Math.PI) / 180;
+      const dLa = ((lat2 - lat1) * Math.PI) / 180;
+      const dLo = ((lng2 - lng1) * Math.PI) / 180;
+      const a = Math.sin(dLa / 2) * Math.sin(dLa / 2)
+        + Math.cos(p1) * Math.cos(p2) * Math.sin(dLo / 2) * Math.sin(dLo / 2);
+      return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+    function shouldPostPhoneGps(lat, lng) {
+      const now = Date.now();
+      if (now - lastPhoneGpsSent.t < 2200) {
+        return false;
+      }
+      if (lastPhoneGpsSent.lat != null) {
+        const d = distanceMeters(lastPhoneGpsSent.lat, lastPhoneGpsSent.lng, lat, lng);
+        if (d < 4 && now - lastPhoneGpsSent.t < 10000) {
+          return false;
+        }
+        if (d > 2000) {
+          console.warn('Salto de GPS poco realista, se ignora (m):', d);
+          return false;
+        }
+      }
+      return true;
+    }
+    let locationWatchId = null;
+    let realtimeBusMarkers = {};
+    let busUpdateInterval = null;
+    let gpsScheduleInterval = null;
+
+    function stopBusRefreshLoop() {
+      if (busUpdateInterval) {
+        clearInterval(busUpdateInterval);
+        busUpdateInterval = null;
+      }
+    }
+
+    function applyScheduledGpsBehavior() {
+      if (!selectedRoute) return;
+      const shouldShowGps = isGpsVisibleBySchedule(selectedRoute);
+      if (!shouldShowGps) {
+        stopBusRefreshLoop();
+        clearRealtimeBusMarkers();
+        pauseLocationSharing();
+        return;
+      }
+      loadRealtimeBusStates();
+      if (!busUpdateInterval) {
+        busUpdateInterval = setInterval(loadRealtimeBusStates, 3000);
+      }
+      startLocationSharing();
+    }
+
+    const busIconoColor = '#7c3aed';
+
+    async function loadRealtimeBusStates() {
+      if (!map || !selectedRoute) {
+        console.warn('⚠️ loadRealtimeBusStates - Mapa o ruta no disponibles:', { map: !!map, selectedRoute: !!selectedRoute });
+        return;
+      }
+      if (!isGpsVisibleBySchedule(selectedRoute)) {
+        clearRealtimeBusMarkers();
+        return;
+      }
+      try {
+        const apiUrl = BUS_STATE_API + '?id_ruta=' + selectedRoute.id;
+        console.log('📡 Solicitando estados de buses desde:', apiUrl);
+        const response = await securityHelper.get(apiUrl);
+        const payload = await response.json();
+        console.log('📊 Respuesta del API:', payload);
+        if (payload.success && Array.isArray(payload.data)) {
+          console.log('✅ Actualizando marcadores con', payload.data.length, 'buses');
+          updateRealtimeBusMarkers(payload.data);
+        } else {
+          console.warn('⚠️ Respuesta del API sin datos válidos:', payload);
+        }
+      } catch (err) {
+        console.error('❌ Error cargando estado de buses:', err);
+      }
+    }
+
+    function updateRealtimeBusMarkers(busStates) {
+      if (!map) {
+        console.warn('⚠️ updateRealtimeBusMarkers - Mapa no disponible');
+        return;
+      }
+      const seenBusIds = new Set();
+      console.log('🚌 Procesando', busStates.length, 'buses');
+
+      busStates.forEach(bs => {
+        if (!bs || !bs.id_bus || bs.lat == null || bs.lng == null) {
+          console.warn('⚠️ Bus inválido:', bs);
+          return;
+        }
+        if (String(bs.ind_estado_buses || '').toUpperCase() !== 'A') {
+          return;
+        }
+        const busId = String(bs.id_bus);
+        const lat = Number(bs.lat);
+        const lng = Number(bs.lng);
+        if (!isFinite(lat) || !isFinite(lng)) {
+          console.warn('⚠️ Coordenadas inválidas para bus', busId, ':', { lat, lng });
+          return;
+        }
+        seenBusIds.add(busId);
+        console.log('📍 Bus', busId, 'en [', lat, ',', lng, ']');
+
+        const tipoBusLabel = {
+          'U': 'Urbano',
+          'M': 'Municipal',
+          'A': 'Articulado',
+          'E': 'Especializado'
+        }[bs.tipo_bus?.toUpperCase()] || 'Bus';
+
+        const tooltipText = `${tipoBusLabel} ${busId}${bs.id_ruta ? ' · Ruta ' + bs.id_ruta : ''}`;
+        const popupText = `<strong>${tipoBusLabel} ${busId}</strong><br>Ruta ${bs.id_ruta || 'N/A'}<br>${new Date(bs.fecha).toLocaleString()}`;
+
+        if (realtimeBusMarkers[busId]) {
+          realtimeBusMarkers[busId].setLatLng([lat, lng]);
+          const currentIcon = realtimeBusMarkers[busId].getIcon();
+          const newIconHtml = `<i class="fas fa-bus" style="color: ${busIconoColor}; font-size: 20px;"></i>`;
+          if (currentIcon.options.html !== newIconHtml) {
+            const newIcon = L.divIcon({
+              className: 'bus-marker-icon',
+              html: newIconHtml,
+              iconSize: [20, 20],
+              iconAnchor: [10, 10]
+            });
+            realtimeBusMarkers[busId].setIcon(newIcon);
+          }
+          realtimeBusMarkers[busId].setPopupContent(popupText);
+          realtimeBusMarkers[busId].setTooltipContent(tooltipText);
+        } else {
+          const busIcon = L.divIcon({
+            className: 'bus-marker-icon',
+            html: `<i class="fas fa-bus" style="color: ${busIconoColor}; font-size: 20px;"></i>`,
+            iconSize: [20, 20],
+            iconAnchor: [10, 10]
+          });
+          const marker = L.marker([lat, lng], { icon: busIcon }).addTo(map);
+          marker.bindTooltip(tooltipText, { direction: 'top', offset: [0, -8] });
+          marker.bindPopup(popupText);
+          realtimeBusMarkers[busId] = marker;
+          console.log('✅ Marcador creado para bus', busId);
+        }
+      });
+
+      Object.keys(realtimeBusMarkers).forEach(busId => {
+        if (!seenBusIds.has(busId)) {
+          const marker = realtimeBusMarkers[busId];
+          if (marker && map.hasLayer(marker)) {
+            map.removeLayer(marker);
+            console.log('🗑️ Marcador removido para bus', busId);
+          }
+          delete realtimeBusMarkers[busId];
+        }
+      });
+    }
+
+    function clearRealtimeBusMarkers() {
+      Object.values(realtimeBusMarkers).forEach(marker => {
+        if (marker && map.hasLayer(marker)) {
+          map.removeLayer(marker);
+        }
+      });
+      Object.keys(realtimeBusMarkers).forEach(key => delete realtimeBusMarkers[key]);
+    }
+
+    async function sendDriverLocation(lat, lng, busId) {
+      if (!busId) {
+        console.warn('Bus no asignado para enviar ubicación');
+        return false;
+      }
+
+      try {
+        const response = await fetch(BUS_GPS_API, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id_bus: String(busId), lat, lng })
+        });
+
+        if (!response.ok) {
+          const errorText = await response.text();
+          console.warn('Error enviando ubicación GPS:', response.status, errorText);
+          return false;
+        }
+
+        const payload = await response.json();
+        return payload.success === true;
+      } catch (err) {
+        console.warn('Error enviando ubicación GPS:', err);
+        return false;
+      }
+    }
+
+    function pauseLocationSharing() {
+      if (locationWatchId !== null) {
+        navigator.geolocation.clearWatch(locationWatchId);
+        locationWatchId = null;
+      }
+    }
+
+    function startLocationSharing() {
+      if (!navigator.geolocation) {
+        console.warn('Geolocalización no soportada');
+        return;
+      }
+      if (!selectedRoute || !isGpsVisibleBySchedule(selectedRoute)) {
+        return;
+      }
+
+      const busId = selectedRoute?.bus_info?.id_bus;
+      if (!busId) {
+        console.warn('No hay bus asignado para compartir ubicación');
+        return;
+      }
+
+      // Si ya está activo, no hacer nada
+      if (locationWatchId !== null) {
+        return;
+      }
+
+      console.log(`Iniciando ubicación (refuerzo) para bus ${busId}`);
+      lastPhoneGpsSent = { t: 0, lat: null, lng: null };
+      // Datos poco cacheados y alta precisión reducen "saltos" por mezclar posiciones antiguas con nuevas
+      locationWatchId = navigator.geolocation.watchPosition(async pos => {
+        const lat = pos.coords.latitude;
+        const lng = pos.coords.longitude;
+        if (!shouldPostPhoneGps(lat, lng)) {
+          return;
+        }
+        const ok = await sendDriverLocation(lat, lng, busId);
+        if (ok) {
+          lastPhoneGpsSent = { t: Date.now(), lat, lng };
+        } else {
+          console.warn('Error al enviar ubicación GPS');
+        }
+      }, err => {
+        console.warn('Error de geolocalización:', err);
+      }, {
+        enableHighAccuracy: true,
+        maximumAge: 4000,
+        timeout: 25000
+      });
+    }
+
+  });
+  </script>
+  
+  <script>
+    function parseJwt(token) {
+      try {
+        const base64Url = token.split('.')[1];
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+        const jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+          return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+        }).join(''));
+        return JSON.parse(jsonPayload);
+      } catch (e) { return null; }
+    }
+
+    function requireDriverPayload() {
+      const token = localStorage.getItem('jwt_token');
+      if (!token) {
+        window.location.href = '/buslinnes/public/login.php';
+        return null;
+      }
+
+      const payload = parseJwt(token);
+      // Los tokens ya no expiran por tiempo
+
+      const rol = (payload.nombre_rol || payload.rol || '').toLowerCase();
+      if (rol !== 'conductor' && rol !== 'admin') {
+        if (rol === 'pasajero') {
+          window.location.href = '/buslinnes/templates/passenger_interface.html';
+          return null;
+        }
+        window.location.href = '/buslinnes/public/login.php';
+        return null;
+      }
+
+      return payload;
+    }
+
+    function capitalizeWord(w) {
+      if (!w) return '';
+      return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+    }
+
+    function formatDisplayName(fullName) {
+      const parts = fullName.trim().split(/\s+/).filter(Boolean);
+      const capped = parts.map(capitalizeWord);
+      if (capped.length >= 4) {
+        return `${capped[0]} ${capped[2]}`;
+      }
+      if (capped.length === 3) {
+        return `${capped[0]} ${capped[2]}`;
+      }
+      if (capped.length === 2) {
+        return `${capped[0]} ${capped[1]}`;
+      }
+      return capped[0] || '';
+    }
+
+    function initialsFromName(name) {
+      const parts = name.trim().split(/\s+/).filter(Boolean);
+      if (parts.length === 0) return 'CD';
+      if (parts.length === 1) return parts[0][0].toUpperCase();
+      return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+    }
+
+    function setDriverProfile(payload) {
+      const rawName = payload && (payload.nombre || payload.nombre_usuario || '');
+      if (rawName) {
+        const displayName = formatDisplayName(rawName);
+        const initials = initialsFromName(displayName);
+        document.getElementById('userName').textContent = displayName;
+        document.getElementById('userAvatar').textContent = initials;
+        var mobileNameEl = document.getElementById('userNameMobile');
+        var mobileAvatarEl = document.getElementById('userAvatarMobile');
+        if (mobileNameEl) mobileNameEl.textContent = displayName;
+        if (mobileAvatarEl) mobileAvatarEl.textContent = initials;
+      }
+
+      const rolName = (payload && (payload.nombre_rol || payload.rol)) || 'conductor';
+      const roleText = rolName.toUpperCase();
+      var roleEl = document.getElementById('userRole');
+      var roleMobileEl = document.getElementById('userRoleMobile');
+      if (roleEl) roleEl.textContent = roleText;
+      if (roleMobileEl) roleMobileEl.textContent = roleText;
+    }
+
+    const payload = requireDriverPayload();
+    if (payload) {
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', function() { setDriverProfile(payload); });
+      } else {
+        setDriverProfile(payload);
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      const searchInput = document.getElementById('searchInput');
+      const burger = document.getElementById('mobileMenuToggle');
+      const closeBtn = document.getElementById('mobileMenuClose');
+      const menu = document.getElementById('mobileMenu');
+      const backdrop = document.getElementById('mobileMenuBackdrop');
+      const darkToggleDesktop = document.getElementById('darkToggle');
+      const darkToggleMobile = document.getElementById('darkToggleMobile');
+      const routesListEl = document.getElementById('routes-list');
+      const noResultsEl = document.getElementById('no-results');
+      const handleEscape = (event) => { if (event.key === 'Escape') closeMenu(); };
+      
+      // Debounce para búsqueda
+      let searchDebounceTimer = null;
+      function debounceSearch(fn, delay = 300) {
+        return function(...args) {
+          clearTimeout(searchDebounceTimer);
+          searchDebounceTimer = setTimeout(() => fn.apply(this, args), delay);
+        };
+      }
+
+      function syncDarkToggleMobileState() {
+        if (!darkToggleMobile) return;
+        const isDark = document.body.classList.contains('dark');
+        darkToggleMobile.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+      }
+
+      if (darkToggleMobile && darkToggleDesktop) {
+        darkToggleMobile.addEventListener('click', () => {
+          darkToggleDesktop.click();
+          syncDarkToggleMobileState();
+        });
+
+        const darkObserver = new MutationObserver((mutations) => {
+          mutations.forEach((mutation) => {
+            if (mutation.type === 'attributes' && mutation.attributeName === 'class') {
+              syncDarkToggleMobileState();
+            }
+          });
+        });
+        darkObserver.observe(document.body, { attributes: true });
+        syncDarkToggleMobileState();
+      }
+
+      // Helpers (haversine distance in meters)
+      function toRad(x){return x*Math.PI/180;}
+      function haversineDistance(lat1, lon1, lat2, lon2) {
+        const R = 6371000;
+        const dLat = toRad(lat2-lat1);
+        const dLon = toRad(lon2-lon1);
+        const a = Math.sin(dLat/2)*Math.sin(dLat/2) + Math.cos(toRad(lat1))*Math.cos(toRad(lat2))*Math.sin(dLon/2)*Math.sin(dLon/2);
+        const c = 2*Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+        return R * c;
+      }
+
+<<<<<<< HEAD
+=======
+      function getMinDistanceToPoly(poly, point) {
+        try {
+          const latlngs = poly.getLatLngs ? poly.getLatLngs() : [];
+          const flat = Array.isArray(latlngs[0]) ? latlngs.flat(Infinity) : latlngs;
+          let minD = Infinity;
+          flat.forEach(ll => { const d = haversineDistance(point.lat, point.lng, ll.lat, ll.lng); if (d < minD) minD = d; });
+          return minD === Infinity ? 1e9 : minD;
+        } catch (e) { return 1e9; }
+      }
+
+      let userLocation = null;
+      let userMarker = null;
+
+      function maybeShowUserMarker() {
+        if (!userLocation || !window.buslinnesMap) {
+          return;
+        }
+        const map = window.buslinnesMap;
+        if (!userMarker) {
+          const userIcon = L.divIcon({
+            className: 'user-location-icon',
+            html: '<i class="fas fa-user"></i>',
+            iconSize: [24, 24],
+            iconAnchor: [12, 24]
+          });
+          userMarker = L.marker([userLocation.lat, userLocation.lng], { icon: userIcon }).addTo(map)
+            .bindPopup('Tu ubicación');
+          map.setView([userLocation.lat, userLocation.lng], 14);
+        } else {
+          userMarker.setLatLng([userLocation.lat, userLocation.lng]);
+        }
+      }
+
+      function requestUserLocation() {
+        if (!navigator.geolocation) return;
+        const infoEl = document.getElementById('location-info');
+        navigator.geolocation.getCurrentPosition(pos => {
+          userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          maybeShowUserMarker();
+        }, err => { console.warn('No se obtuvo ubicación:', err.message); }, { enableHighAccuracy:true, timeout:5000 });
+        navigator.geolocation.watchPosition(pos => {
+          userLocation = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+          maybeShowUserMarker();
+        }, err => { console.warn('Error siguiendo ubicación:', err.message); }, { enableHighAccuracy:true, maximumAge:5000, timeout:10000 });
+      }
+      requestUserLocation();
+>>>>>>> 3f44c5bc5129637249cbc59fd8dbc98f1855907e
+
+      // Toggle menu functions
+      const openMenu = () => { if (!menu||!backdrop||!burger) return; menu.classList.add('open'); backdrop.classList.add('visible'); document.body.classList.add('no-scroll'); burger.setAttribute('aria-expanded','true'); menu.setAttribute('aria-hidden','false'); backdrop.setAttribute('aria-hidden','false'); document.addEventListener('keydown', handleEscape); };
+      const closeMenu = () => { if (!menu||!backdrop||!burger) return; menu.classList.remove('open'); backdrop.classList.remove('visible'); document.body.classList.remove('no-scroll'); burger.setAttribute('aria-expanded','false'); menu.setAttribute('aria-hidden','true'); backdrop.setAttribute('aria-hidden','true'); document.removeEventListener('keydown', handleEscape); burger.focus(); };
+
+      // Search behaviour: filter list and sync map layers if available
+      if (searchInput) {
+        const searchIcon = document.querySelector('.search-icon');
+        if (searchIcon) searchIcon.addEventListener('click', () => searchInput.focus());
+
+        // Handler de búsqueda con debounce
+        const handleSearch = debounceSearch(function(e){
+          const searchTerm = (e.target.value || '').toLowerCase();
+          const routeCards = document.querySelectorAll('.route-card');
+          const routeItems = document.querySelectorAll('#routes-list .route-item, .route-item');
+
+          routeCards.forEach(card => {
+            const routeNumber = card.querySelector('.route-number')?.textContent.toLowerCase() || '';
+            const routeName = card.querySelector('.route-name')?.textContent.toLowerCase() || '';
+            const routeDescription = card.querySelector('.route-description')?.textContent.toLowerCase() || '';
+            const matches = routeNumber.includes(searchTerm) || routeName.includes(searchTerm) || routeDescription.includes(searchTerm);
+            card.classList.toggle('hidden', !matches);
+          });
+
+          // Sync map layers when dataset routeId is present
+          routeItems.forEach(item => {
+            const label = (item.textContent||'').toLowerCase();
+            const matches = label.includes(searchTerm);
+            item.classList.toggle('hidden', !matches);
+
+            const routeId = item.dataset.routeId;
+            const layers = window.routeLayersGlobal || window.routeLayers || {};
+            if (routeId && layers[routeId] && window.buslinnesMap) {
+              const obj = layers[routeId];
+              try {
+                if (matches) {
+                  if (obj.poly && !window.buslinnesMap.hasLayer(obj.poly)) obj.poly.addTo(window.buslinnesMap);
+                  if (obj.wpg && !window.buslinnesMap.hasLayer(obj.wpg)) obj.wpg.addTo(window.buslinnesMap);
+                } else {
+                  if (obj.poly && window.buslinnesMap.hasLayer(obj.poly)) window.buslinnesMap.removeLayer(obj.poly);
+                  if (obj.wpg && window.buslinnesMap.hasLayer(obj.wpg)) window.buslinnesMap.removeLayer(obj.wpg);
+                }
+              } catch (e) {
+                console.warn('Error sincronizando capas del mapa:', e);
+              }
+            }
+          });
+        });
+
+        searchInput.addEventListener('input', handleSearch);
+
+        // Llamar updateNoResults después del debounce inicial
+        function updateNoResults() {
+          if (!noResultsEl) return;
+          const anyVisible = Array.from(document.querySelectorAll('#routes-list .route-item, .route-item')).some(el => !el.classList.contains('hidden'));
+          if (!anyVisible) {
+            const layers = window.routeLayersGlobal || window.routeLayers || {};
+            if (userLocation && Object.keys(layers).length > 0) {
+              const suggestions = Object.entries(layers).map(([id,obj]) => ({ id, name: (obj && obj.poly && obj.poly.getPopup ? (obj.poly.getPopup() && obj.poly.getPopup().getContent()) : id), dist: obj && obj.poly ? getMinDistanceToPoly(obj.poly, userLocation) : 1e9 })).sort((a,b)=>a.dist-b.dist).slice(0,3);
+              noResultsEl.innerHTML = 'No hay resultados. Rutas cercanas: ' + suggestions.map(s=>`<strong>${s.name||s.id}</strong>`).join(', ');
+            } else {
+              const sample = Array.from(document.querySelectorAll('#routes-list .route-item')).slice(0,3).map(el=>el.textContent.trim());
+              noResultsEl.innerHTML = 'No hay resultados. Prueba: ' + (sample.length ? sample.join(', ') : 'Intenta otra búsqueda');
+            }
+            if (noResultsEl) noResultsEl.classList.remove('hidden');
+          } else {
+            if (noResultsEl) noResultsEl.classList.add('hidden');
+          }
+        }
+      }
+
+      if (burger) burger.addEventListener('click', openMenu);
+      if (closeBtn) closeBtn.addEventListener('click', closeMenu);
+      if (backdrop) backdrop.addEventListener('click', closeMenu);
+    });
+  </script>
+
+  <!-- Logout seguro con desconexión de OneSignal -->
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Interceptar todos los enlaces de logout
+      const logoutLinks = document.querySelectorAll('a[href="/buslinnes/public/logout.php"]');
+      
+      logoutLinks.forEach(link => {
+        link.addEventListener('click', async function(event) {
+          event.preventDefault();
+          
+          // Desconectar de OneSignal ANTES de ir a logout.php
+          if (window.OneSignalInstance) {
+            try {
+              await window.OneSignalInstance.logout();
+            } catch (e) {
+              console.warn('⚠️ Error al desconectar:', e);
+            }
+          }
+          
+          // Limpiar datos locales
+          localStorage.removeItem('jwt_token');
+          
+          // Ir a logout.php (que también desconectará por seguridad)
+          window.location.href = '/buslinnes/public/logout.php';
+        });
+      });
+    });
+  </script>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      const markDriverOriginAndContinue = function() {
+        try {
+          sessionStorage.setItem('buslinnes_return_to_driver', String(Date.now()));
+        } catch (_) {}
+      };
+
+      const desktopLink = document.getElementById('goPassengerFromDriver');
+      const mobileLink = document.getElementById('goPassengerFromDriverMobile');
+      if (desktopLink) desktopLink.addEventListener('click', markDriverOriginAndContinue);
+      if (mobileLink) mobileLink.addEventListener('click', markDriverOriginAndContinue);
+    });
+  </script>
+</body>
+</html>

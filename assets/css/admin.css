@@ -1,0 +1,1771 @@
+﻿* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: #1f2937;
+    line-height: 1.6;
+    min-height: 100vh;
+    background-color: #d1d1d1ff;
+    /* Fondo patrón de puntos (Modo Claro) */
+    background-image: 
+        radial-gradient(var(--primary-color) 3%, transparent 6%),
+        radial-gradient(var(--primary-color) 3%, transparent 6%);
+    background-size: 60px 60px;
+    background-position: 0 0, 30px 30px;
+}
+.dark body,
+body.dark {
+    background-color: #25212cff;
+    /* Hereda el patrón de puntos del body normal */
+}
+.container {
+    display: flex;
+    min-height: 100vh;
+}
+
+#descargarReporteBtn {
+    margin-top: 10px;
+}
+
+/* Sidebar */
+.sidebar {
+    width: 280px;
+    background: #ffffff73;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    border-right: 0px rgb(255, 255, 255);
+    transition: all 0.3s ease;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1100;
+    overflow-y: auto;
+    overflow-x: hidden;
+    transform: translateX(-100%);
+}
+
+.sidebar::-webkit-scrollbar {
+    width: 8px;
+}
+
+.sidebar::-webkit-scrollbar-track {
+    background: #ffffff1a;
+}
+
+.sidebar::-webkit-scrollbar-thumb {
+    background: #ffffff4d;
+    border-radius: 4px;
+}
+
+.sidebar::-webkit-scrollbar-thumb:hover {
+    background: #ffffff80;
+}
+
+.sidebar.active {
+    transform: translateX(0);
+}
+
+.sidebar.collapsed {
+    width: 70px;
+}
+
+.nav-menu {
+    padding: 62px 0;
+}
+
+.nav-item {
+    margin: 5px 15px;
+    border-radius: 12px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+}
+
+.nav-link {
+    display: flex;
+    align-items: center;
+    padding: 15px 20px;
+    color: var(--primary-color, #8059d4ff);
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+.nav-link:hover {
+    background: var(--primary-color, #8059d4ff);
+    color: #ffffff;
+    transform: translateX(5px);
+}
+
+.nav-link.active {
+    background: var(--primary-color, #8059d4ff);
+    color: white;
+}
+
+.nav-link i {
+    margin-right: 15px;
+    width: 20px;
+    text-align: center;
+    font-size: 18px;
+}
+
+.sidebar.collapsed .nav-link span:not(i) {
+    display: none;
+}
+
+.sidebar.collapsed .nav-link {
+    justify-content: center;
+}
+
+.sidebar.collapsed .nav-link i {
+    margin-right: 0;
+}
+
+/* Main Content */
+
+
+.header {
+    background: #d1d1d1ff;
+    backdrop-filter: blur(10px);
+    padding: 11.5px 30px;
+    box-shadow: 0 2px 20px rgba(0, 0, 0, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    z-index: 1200;
+}
+
+.header-left {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+}
+
+.admin-brand-logo {
+    width: 44px;
+    height: 44px;
+    overflow: hidden;
+    background: #ffffff00;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.admin-brand-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    display: block;
+}
+
+.toggle-btn {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: var(--primary-color);
+    padding: 10px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.toggle-btn:hover {
+    background: rgba(102, 126, 234, 0.1);
+    transform: scale(1.1);
+}
+
+.search-box {
+    position: relative;
+}
+
+.search-box input {
+    padding: 12px 45px 12px 20px;
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    border-radius: 25px;
+    width: 300px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.search-box input:focus {
+    outline: none;
+    border-color: var(--primary-color, #8059d4ff);
+    transform: scale(1.02);
+}
+
+.search-box i {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--primary-color, #8059d4ff);
+}
+
+.header-right {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-left: auto;
+}
+
+.dark-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid var(--primary-color, #8059d4ff);
+    color: #ffffff;
+    padding: 8px 14px;
+    border-radius: 999px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+}
+
+.dark-toggle i {
+    color: var(--primary-color);
+    font-size: 16px;
+}
+
+.dark-toggle:hover {
+    background: rgba(255, 255, 255, 0.18);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.18);
+    transform: translateY(-1px);
+}
+
+.notification-btn {
+    position: relative;
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: var(--primary-color, #8059d4ff);
+    cursor: pointer;
+    padding: 10px;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+.notification-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: scale(1.1);
+}
+
+.notification-badge {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background: #ff4757;
+    color: white;
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border-radius: 12px;
+    transition: all 0.3s ease;
+    cursor: pointer;
+}
+
+.user-profile:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background:  var(--primary-color, #8059d4ff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+}
+
+/* Estilos para el perfil de usuario */
+.user-info {
+    display: flex;
+    flex-direction: column;
+}
+
+.user-name {
+    font-weight: 600;
+    color: rgb(0, 0, 0);
+}
+
+body.dark .user-name {
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.user-name-mobile {
+    font-weight: 600;
+    color: #000000;
+}
+
+body.dark .user-name-mobile {
+    font-weight: 600;
+    color: #ffffff;
+}
+
+.user-role {
+    font-size: 12px;
+    color: var(--primary-color);
+}
+
+body.dark .user-role {
+    font-size: 12px;
+    color: var(--primary-color, #8059d4ff);
+}
+
+.user-role-mobile {
+    font-size: 12px;
+    color: #000000;
+}
+
+body.dark .user-role-mobile {
+    font-size: 12px;
+    color: var(--primary-color, #8059d4ff);
+}
+/* El botÃ³n de logout en el sidebar mÃ³vil YA existe con la clase .btn.btn-primary */
+/* Solo necesitamos ajustar sus estilos especÃ­ficos */
+.mobile-profile .btn {
+    margin-left: auto;
+    padding: 8px 12px;
+    text-decoration: none;
+}
+
+/* ---------- ESTILOS MÃ“VILES PARA PERFIL DE USUARIO ---------- */
+@media (max-width: 1023px) {
+    .mobile-profile {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 18px 16px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    
+    .mobile-profile .user-avatar {
+        width: 45px;
+        height: 45px;
+        min-width: 45px;
+        font-size: 16px;
+        background: rgb(212, 89, 89);
+    }
+    
+    .mobile-profile .user-info {
+        flex: 1;
+        min-width: 0;
+    }
+    
+    .mobile-profile .user-name {
+        font-size: 14px;
+        color: #ffffff;
+        margin-bottom: 2px;
+    }
+    
+    .mobile-profile .user-role {
+        font-size: 11px;
+        color: #cecdcd;
+    }
+    
+    .mobile-profile .btn {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 480px) {
+    .mobile-profile {
+        padding: 14px 12px;
+        gap: 10px;
+    }
+    
+    .mobile-profile .user-avatar {
+        width: 40px;
+        height: 40px;
+        min-width: 40px;
+        font-size: 14px;
+    }
+    
+    .mobile-profile .user-name {
+        font-size: 13px;
+    }
+    
+    .mobile-profile .user-role {
+        font-size: 10px;
+    }
+    
+    .mobile-profile .btn {
+        padding: 6px 10px;
+        font-size: 11px;
+    }
+    
+    .mobile-profile .btn span {
+        display: none;
+    }
+}
+
+/* El botÃ³n de logout en desktop YA existe con la clase .btn.btn-primary */
+/* Solo necesitamos ajustar sus estilos especÃ­ficos */
+.logout-desktop {
+    margin-left: 20px;
+    padding: 10px 18px;
+}
+
+/* Content Area */
+.content {
+    flex: 1;
+    padding: 30px;
+    padding-top: 94px; /* espacio para el header fijo */
+    overflow-y: auto;
+}
+
+.content-header {
+    margin-bottom: 30px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+}
+
+.content-actions {
+    margin-top: 0;
+    display: flex;
+    gap: 12px;
+}
+
+.content-title-box {
+    display: inline-block;
+    padding: 1px 16px;
+    background: var(--primary-color);
+    border: 1px solid #2c2a31;
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+}
+
+.content-title-box .content-title {
+    color: #ffffff;
+    margin: 0;
+}
+
+.content-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--primary-color, #8059d4ff);
+    margin-bottom: 10px;
+}
+
+.content-subtitle {
+    color: rgb(94, 94, 94);
+    font-size: 16px;
+}
+
+body.dark .content-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: #8055d4ff;
+    margin-bottom: 10px;
+}
+
+body.dark .content-title-box {
+    background: var(--primary-color);
+    border: 1px solid var(--primary-color);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+body.dark .content-title-box .content-title {
+    color: #ffffff;
+}
+
+body.dark .content-subtitle {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 16px;
+}
+
+/* Stats Cards */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: #ffffff7a;
+    backdrop-filter: blur(10px);
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 48px rgba(0, 0, 0, 0.2);
+}
+
+.stat-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: white;
+}
+
+.stat-icon.buses { background:  var(--primary-color, #8059d4ff); }
+.stat-icon.conductores { background:  var(--primary-color, #8059d4ff); }
+.stat-icon.pasajeros { background:  var(--primary-color, #8059d4ff); }
+.stat-icon.rutas { background:  var(--primary-color, #8059d4ff); }
+
+.stat-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: #333;
+    margin-bottom: 5px;
+}
+
+.stat-label {
+    color: #666;
+    font-size: 14px;
+}
+
+.branding-panel {
+    background: #ffffffb8;
+    backdrop-filter: blur(8px);
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.1);
+    padding: 22px;
+    margin-bottom: 30px;
+}
+
+.branding-panel-header h2 {
+    margin: 0;
+    color: #1f2937;
+    font-size: 22px;
+}
+
+.branding-panel-header p {
+    margin-top: 6px;
+    color: #4b5563;
+    font-size: 14px;
+}
+
+.branding-form {
+    margin-top: 18px;
+    display: grid;
+    gap: 14px;
+}
+
+.branding-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.branding-label {
+    font-weight: 600;
+    color: #111827;
+    font-size: 14px;
+}
+
+.branding-color-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.branding-color-group input[type="color"] {
+    width: 56px;
+    height: 40px;
+    border: none;
+    border-radius: 10px;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+}
+
+.branding-text-input,
+#brandingLogoFile {
+    min-height: 40px;
+    border-radius: 10px;
+    border: 1px solid rgba(0, 0, 0, 0.2);
+    padding: 8px 12px;
+    background: #ffffff;
+}
+
+.branding-text-input {
+    width: min(100%, 220px);
+}
+
+.branding-logo-preview-wrap {
+    width: min(100%, 260px);
+    min-height: 90px;
+    border-radius: 12px;
+    border: 1px dashed rgba(0, 0, 0, 0.25);
+    background: rgba(255, 255, 255, 0.9);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+}
+
+.branding-logo-preview {
+    max-width: 100%;
+    max-height: 72px;
+    object-fit: contain;
+}
+
+.branding-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.branding-feedback {
+    color: #065f46;
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.branding-feedback.is-error {
+    color: #b91c1c;
+}
+
+/* Table Section */
+.table-section {
+    background: #ffffff7a;
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.table-header {
+    padding: 25px 30px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.table-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #333;
+}
+
+.btn {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: 500;
+    transition: all 0.3s ease;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.btn-primary {
+    background: var(--primary-color);
+    color: white;
+    border: 1px solid #000000;
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 25px rgba(255, 255, 255, 0.3);
+}
+
+.table-container {
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+th, td {
+    padding: 15px 20px;
+    text-align: left;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+th {
+    background: rgba(102, 126, 234, 0.05);
+    font-weight: 600;
+    color: #333;
+}
+
+tr:hover {
+    background: rgba(102, 126, 234, 0.02);
+}
+
+.status-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.status-active {
+    background: rgba(46, 190, 53, 0.815);
+    color: #ffffff;
+}
+
+.status-inactive {
+    background: rgba(255, 62, 49, 0.87);
+    color: #ffffff;
+}
+
+.action-btn {
+    background: none;
+    border: none;
+    padding: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin: 0 2px;
+}
+
+.action-btn:hover {
+    background: rgb(255, 255, 255);
+    box-shadow: #333;
+    transform: scale(1.1);
+}
+
+.action-btn.edit { color: var(--primary-color, #8059d4ff); }
+.action-btn.delete { color: var(--primary-color, #8059d4ff); }
+.action-btn.view { color: var(--primary-color, #8059d4ff); }
+
+/* Modal Styles */
+.modal {
+    display: none;
+    position: fixed;
+    z-index: 2000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    backdrop-filter: blur(5px);
+}
+
+.modal-content {
+    background: white;
+    margin: 5% auto;
+    padding: 30px;
+    border-radius: 16px;
+    width: 90%;
+    max-width: 600px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    animation: modalSlideIn 0.3s ease;
+}
+
+@keyframes modalSlideIn {
+    from { transform: translateY(-50px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+.modal-title {
+    font-size: 24px;
+    font-weight: 600;
+    color: #333;
+}
+
+.close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    cursor: pointer;
+    color: #666;
+    padding: 5px;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+.close:hover {
+    background: rgba(244, 67, 54, 0.1);
+    color: #b3433b;
+}
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #333;
+}
+
+.form-input {
+    width: 100%;
+    padding: 12px 15px;
+    border: 2px solid rgba(102, 126, 234, 0.2);
+    border-radius: 8px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+.form-input:focus {
+    outline: none;
+    border-color: #667eea;
+    transform: scale(1.02);
+}
+
+.form-actions, .modal-footer {
+    display: flex;
+    gap: 15px;
+    justify-content: flex-end;
+    margin-top: 30px;
+}
+
+.btn-secondary {
+    background: #f8f9fa;
+    color: #666;
+    border: 1px solid #ddd;
+}
+
+.btn-secondary:hover {
+    background: #e9ecef;
+}
+
+/* ---------- MOBILE / TABLET ONLY: reemplazar la secciÃ³n "Responsive" existente ---------- */
+
+/* Comportamiento general para <=1023px (tablet y mÃ³vil) */
+@media (max-width: 1023px) {
+    /* Layout: columna para evitar solapados y mejorar flujo */
+    .container {
+        flex-direction: column;
+    }
+
+    /* Sidebar: comportamiento overlay (no modificar desktop) */
+    .sidebar {
+        position: fixed;
+        left: -280px;               /* oculto por defecto */
+        top: 0;
+        bottom: 0;
+        width: 280px;
+        height: 100vh;
+        transform: none;
+        transition: left 250ms ease;
+        z-index: 1300;
+        background-clip: padding-box;
+    }
+
+    .sidebar.active {
+        left: 0;
+    }
+
+    /* En mÃ³vil no aplicar la versiÃ³n "collapsed" para evitar conflictos visuales */
+    .sidebar.collapsed {
+        width: 280px;
+    }
+
+    /* Main / header: ocupar todo el ancho, respetar header fijo */
+    .main-content {
+        margin-left: 0;
+    }
+
+    .header {
+        left: 0;
+        right: 0;
+        width: 100%;
+        padding: 0px 0px;
+    }
+
+    /* Ajustes del buscador y elementos del header para ahorrar espacio */
+    .search-box input {
+        width: min(52vw, 220px);
+        padding: 10px 40px 10px 14px;
+        font-size: 14px;
+    }
+
+    .header-right {
+        gap: 10px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .notification-btn, .toggle-btn {
+        padding: 8px;
+    }
+
+    .user-avatar { width: 36px; height: 36px; }
+
+    /* Contenido: reducir paddings para mÃ³viles, mantener espacio para header */
+    .content {
+        padding: 16px;
+        padding-top: calc(64px + 16px);
+    }
+
+    /* Cards: una columna en pantallas pequeÃ±as */
+    .stats-grid {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .stat-card {
+        padding: 18px;
+    }
+
+    /* Tablas: permitir scroll horizontal suave y compactar celdas */
+    .table-container {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    th, td {
+        padding: 12px 14px;
+        font-size: 14px;
+    }
+
+    .table-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        padding: 18px 16px;
+    }
+
+    .btn { padding: 10px 14px; }
+
+    /* Modales: ancho menor en mÃ³vil */
+    .modal-content {
+        width: 96%;
+        max-width: 520px;
+        margin: 6% auto;
+        padding: 20px;
+    }
+}
+
+/* Ajustes extra para pantallas muy pequeÃ±as */
+@media (max-width: 480px) {
+    .search-box input {
+        width: min(36vw, 140px);
+        padding: 10px 34px 10px 12px;
+    }
+
+    .header-right a.btn {
+        padding: 7px 10px !important;
+        font-size: 13px;
+    }
+
+    /* esconder texto extra si sigue sin caber */
+    .header-right .btn > i + span { display: none; }
+}
+
+/* pequeÃ±a mejora: si sidebar estÃ¡ activo, asegurar que el contenido no quede por debajo */
+@media (max-width: 1023px) {
+    .sidebar.active ~ .main-content {
+        /* no mover contenido; sidebar es overlay */
+        margin-left: 0;
+    }
+}
+/* ---------- end mobile profile + search tweaks ---------- */
+
+/* Responsive */
+@media (max-width: 768px) {
+    .sidebar {
+        position: fixed;
+        left: -280px;
+        z-index: 1000;
+        height: 100vh;
+    }
+
+    .sidebar.active {
+        left: 0;
+    }
+
+    .sidebar.collapsed {
+        width: 280px;
+    }
+
+    .main-content {
+        margin-left: 0;
+    }
+
+    .header {
+        padding: 15px 20px;
+    }
+
+    .search-box input {
+        width: 200px;
+    }
+
+    .content {
+        padding: 20px;
+        padding-top: 94px;
+    }
+
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Escritorio */
+@media (min-width: 1024px) {
+    .main-content {
+        margin-left: 0;
+    }
+    
+    .sidebar.active ~ .main-content {
+        margin-left: 280px;
+    }
+}
+
+                /* ðŸŒ™ Dark Mode */
+body.dark {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    color: white;
+    line-height: 1.6;
+    min-height: 100vh;
+    background-color: #25212cff;
+    /* Fondo patrón de puntos (Modo Oscuro) */
+    background-image: 
+        radial-gradient(var(--primary-color) 3%, transparent 6%),
+        radial-gradient(var(--primary-color) 3%, transparent 6%);
+    background-size: 60px 60px;
+    background-position: 0 0, 30px 30px;
+}
+
+body.dark .sidebar {
+    width: 280px;
+    background: #25212cd5;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    border-right: 0px rgb(255, 255, 255);
+    transition: all 0.3s ease;
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    z-index: 1100;
+    overflow-y: auto;
+    overflow-x: hidden;
+    transform: translateX(-100%);
+}
+
+body.dark .sidebar.active {
+    transform: translateX(0);
+}
+
+body.dark .sidebar::-webkit-scrollbar-track {
+    background: #25212cff;
+}
+
+body.dark .sidebar::-webkit-scrollbar-thumb {
+    background: #25212cff;
+    border-radius: 4px;
+}
+
+body.dark .sidebar::-webkit-scrollbar-thumb:hover {
+    background: #25212cff;
+}
+
+body.dark .sidebar.active {
+    transform: translateX(0);
+}
+
+
+body.dark .nav-link {
+    display: flex;
+    align-items: center;
+    padding: 15px 20px;
+    color: var(--primary-color, #8059d4ff);
+    text-shadow: #e9ecef;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-weight: 500;
+}
+
+body.dark .nav-link:hover {
+    background: var(--primary-color, #8059d4ff);
+    color: #ffffff;
+    transform: translateX(5px);
+}
+
+body.dark .nav-link.active {
+    background: var(--primary-color, #8059d4ff);
+    color: white;
+}
+
+
+body.dark .header {
+    background: rgba(37, 33, 44, 0.952);
+    backdrop-filter: blur(5px);
+    padding: 11.5px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 64px;
+    z-index: 1200;
+}
+
+body.dark .toggle-btn {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: var(--primary-color);
+    padding: 10px;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+body.dark .toggle-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: scale(1.1);
+}
+
+body.dark .dark-toggle {
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid var(--primary-color);
+    color: #ffffff;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+}
+
+body.dark .dark-toggle:hover {
+    background: rgba(255, 255, 255, 0.14);
+}
+
+body.dark .search-box input {
+    padding: 12px 45px 12px 20px;
+    border: 2px solid #8400ff33;
+    border-radius: 25px;
+    width: 300px;
+    font-size: 14px;
+    transition: all 0.3s ease;
+}
+
+body.dark .search-box input:focus {
+    outline: none;
+    border-color: var(--primary-color, #8059d4ff);
+    transform: scale(1.02);
+}
+
+body.dark .search-box i {
+    position: absolute;
+    right: 15px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--primary-color, #8059d4ff);
+}
+
+body.dark .notification-btn {
+    position: relative;
+    background: none;
+    border: none;
+    font-size: 20px;
+    color: var(--primary-color, #8059d4ff);
+    cursor: pointer;
+    padding: 10px;
+    border-radius: 50%;
+    transition: all 0.3s ease;
+}
+
+body.dark .notification-btn:hover {
+    background: rgba(255, 255, 255, 0.1);
+    transform: scale(1.1);
+}
+
+body.dark .notification-badge {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    background: #ff4757;
+    color: white;
+    border-radius: 50%;
+    width: 16px;
+    height: 16px;
+    font-size: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+body.dark .user-profile:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+body.dark .user-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background:  var(--primary-color, #8059d4ff);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-weight: bold;
+}
+
+/* Content Area */
+
+body.dark .content-title {
+    font-size: 28px;
+    font-weight: 700;
+    color: white;
+    margin-bottom: 10px;
+}
+
+body.dark .content-subtitle {
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 16px;
+}
+
+/* Stats Cards */
+
+body.dark .stat-card {
+    background: var(--primary-color, #8059d4ff);
+    backdrop-filter: blur(10px);
+    padding: 25px;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s ease;
+    border: 1px solid #25212cff;
+}
+
+body.dark .stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 48px rgba(73, 73, 73, 0.384);
+}
+
+body.dark .stat-icon {
+    width: 50px;
+    height: 50px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    color: var(--primary-color, #8059d4ff);
+}
+
+body.dark .stat-icon.buses { background:  #25212cff; }
+body.dark .stat-icon.conductores { background:  #25212cff; }
+body.dark .stat-icon.pasajeros { background:  #25212cff; }
+body.dark .stat-icon.rutas { background:  #25212cff; }
+
+body.dark .stat-value {
+    font-size: 32px;
+    font-weight: 700;
+    color: #ffffff;
+    margin-bottom: 5px;
+}
+
+body.dark .stat-label {
+    color: #fdfdfda9;
+    font-size: 14px;
+}
+
+body.dark .branding-panel {
+    background: rgba(37, 33, 44, 0.92);
+    border-color: rgba(255, 255, 255, 0.12);
+}
+
+body.dark .branding-panel-header h2 {
+    color: #ffffff;
+}
+
+body.dark .branding-panel-header p,
+body.dark .branding-label {
+    color: rgba(255, 255, 255, 0.88);
+}
+
+body.dark .branding-text-input,
+body.dark #brandingLogoFile,
+body.dark .branding-logo-preview-wrap {
+    background: rgba(255, 255, 255, 0.06);
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.22);
+}
+
+@media (max-width: 768px) {
+    .admin-brand-logo {
+        width: 38px;
+        height: 38px;
+    }
+
+    .branding-panel {
+        padding: 16px;
+    }
+
+    .branding-actions .btn {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+/* Table Section */
+body.dark .table-section {
+    background: var(--primary-color, #8059d4ff);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    border: 1px solid #25212cff;
+}
+
+body.dark .table-header {
+    padding: 25px 30px;
+    border-bottom: 1px solid #0000001a;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+body.dark .table-title {
+    font-size: 20px;
+    font-weight: 600;
+    color: #ffffff;
+}
+
+body.dark .btn-primary {
+    background: var(--primary-color);
+    color: #ffffff;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+body.dark .btn-primary:hover {
+    background: var(--primary-color);
+    color: #ffffff;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+/* Accessibilidad: foco visible consistente en elementos interactivos */
+:focus-visible {
+    outline: 3px solid #ffb703;
+    outline-offset: 3px;
+}
+
+.nav-link:focus-visible,
+.nav-link:focus,
+.btn:focus-visible,
+.toggle-btn:focus-visible,
+.dark-toggle:focus-visible,
+.notification-btn:focus-visible,
+.action-btn:focus-visible,
+.form-input:focus-visible,
+select:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+    outline: 3px solid #ffb703;
+    outline-offset: 3px;
+}
+
+/* Refuerzo de foco para enlaces del sidebar (outline puede recortarse por overflow) */
+.nav-link:focus-visible,
+.nav-link:focus {
+    box-shadow: inset 0 0 0 2px #ffb703;
+}
+
+/* Clase utilitaria para enlaces de salto accesibles */
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+.sr-only:focus-visible {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 8px;
+    padding: 10px 14px;
+    background: var(--primary-color, #8059d4ff);
+    color: #ffffff;
+    border-radius: 8px;
+    clip: auto;
+    white-space: normal;
+}
+
+
+body.dark th, td {
+    padding: 15px 20px;
+    text-align: left;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+}
+
+body.dark th {
+    background: rgba(102, 126, 234, 0.05);
+    font-weight: 600;
+    color: #ffffff;
+}
+
+body.dark tr:hover {
+    background: rgba(102, 126, 234, 0.02);
+}
+
+body.dark .status-active {
+    background: rgba(46, 190, 53, 0.815);
+    color: #ffffff;
+}
+
+body.dark .status-inactive {
+    background: rgba(255, 62, 49, 0.87);
+    color: #ffffff;
+}
+
+body.dark .action-btn:hover {
+    background: rgb(255, 255, 255);
+    box-shadow: #333;
+    transform: scale(1.1);
+}
+
+body.dark .action-btn.edit { color: var(--primary-color, #8059d4ff); }
+body.dark .action-btn.delete { color: var(--primary-color, #8059d4ff); }
+body.dark .action-btn.view { color: var(--primary-color, #8059d4ff); }
+
+/* ---------- MOBILE: mostrar perfil en sidebar y reducir search para que quepa Logout ---------- */
+
+/* Perfil mÃ³vil dentro del sidebar (oculto en desktop) */
+.sidebar .mobile-profile {
+    display: none; /* por defecto oculto en desktop */
+    align-items: center;
+    gap: 12px;
+    padding: 18px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+    background: transparent;
+}
+
+/* Info interna del perfil mÃ³vil */
+.sidebar .mobile-profile .mobile-profile-info {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+/* Logout compacto en el sidebar */
+.sidebar .mobile-profile .mobile-logout {
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+/* Ajustes sÃ³lo para tablet y mÃ³vil */
+@media (max-width: 1023px) {
+    /* Mostrar el perfil dentro del sidebar */
+    .sidebar .mobile-profile { display: flex; }
+
+    /* Ocultar el bloque de perfil del header (lo movemos al sidebar en mÃ³viles) */
+    .header .user-profile { display: none; }
+
+    /* Reducir el ancho del search para dejar sitio al botÃ³n de cerrar sesiÃ³n */
+    .search-box input {
+        width: min(40vw, 160px);
+    }
+
+    /* Hacer el botÃ³n de logout mÃ¡s compacto en header */
+    .header-right a.btn {
+        margin-left: 8px !important;
+        padding: 8px 10px !important;
+        font-size: 14px;
+    }
+
+    /* ocultar toggle en header para dejar solo search + campana */
+    .header-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex: 1;
+        justify-content: center; /* centra la search en header cuando toggle oculto */
+    }
+
+    .header-left .toggle-btn {
+        display: none; /* si quieres mantener toggle en mÃ³viles, cambia a display:inline-flex */
+    }
+
+    /* search ocupa la mayor parte disponible (pero limitada) */
+    .search-box {
+        display: flex;
+        align-items: center;
+        width: 100%;
+        max-width: 720px;
+        justify-content: center;
+    }
+
+    .search-box input {
+        width: min(70vw, 260px);
+        padding: 10px 38px 10px 12px;
+    }
+
+    /* header-right: sÃ³lo mostrar la campana en mÃ³viles; ocultar perfil y botones */
+    .header-right {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .header-right .notification-btn {
+        display: inline-flex;
+    }
+
+    .header-right .user-profile,
+    .header-right .btn {
+        display: none; /* perfil y botones desaparecen del header en mÃ³vil */
+    }
+
+    /* asegurarse que el sidebar mobile tenga el perfil visible */
+    .sidebar .mobile-profile {
+        display: flex;
+    }
+}
+
+/* ajustes muy pequeÃ±os */
+@media (max-width: 480px) {
+    .search-box input {
+        width: min(62vw, 200px);
+        padding-right: 34px;
+        font-size: 13px;
+    }
+
+    .header-left { justify-content: flex-start; padding-left: 12px; }
+    .header-right { padding-right: 12px; }
+}
+
+/* Fix: logout desktop-only + keep hamburger visible on mobile + adjust search width */
+.logout-desktop { display: none; }
+
+/* Mobile / tablet: keep toggle visible and hide desktop logout */
+@media (max-width: 1023px) {
+    /* Ensure hamburger is visible so user can open sidebar */
+    .header-left { justify-content: flex-start; gap: 12px; }
+    .header-left .toggle-btn { display: inline-flex; }
+
+    /* Center search less aggressively and reduce width to fit toggle + bell */
+    .search-box { width: auto; }
+    .search-box input { width: min(55vw, 220px); padding: 10px 36px 10px 12px; }
+
+    /* Hide logout from header on mobile (we keep sidebar logout) */
+    .logout-desktop { display: none !important; }
+
+    /* Ensure header-right shows only bell + keeps spacing */
+    .header-right .user-profile { display: none; }
+    .header-right .notification-btn { display: inline-flex; }
+}
+
+/* Desktop: show logout button again (no other desktop layout changes) */
+@media (min-width: 1024px) {
+    .logout-desktop { display: inline-flex; }
+}
+
+/* Ajustes finos de header para mÃ³viles pequeÃ±os (no afecta desktop) */
+@media (max-width: 420px) {
+    /* quitar padding general del header para que todo encaje */
+    .header {
+        padding: 0 0;
+        height: 64px; /* mantener la altura fija */
+    }
+
+    /* mantener visible la hamburguesa y ajustar separaciÃ³n */
+    .header-left {
+        justify-content: flex-start;
+        gap: 8px;
+        padding-left: 8px;
+    }
+    .header-left .toggle-btn { display: inline-flex; }
+
+    /* compactar la zona derecha */
+    .header-right {
+        gap: 8px;
+        padding-right: 8px;
+    }
+
+    /* calcular ancho de la search para que quepa entre hamburguesa y campana
+       96px asume ~48px para toggle + 48px para notification; ajusta si tus botones son mayores */
+    .search-box input {
+        width: calc(100vw - 96px);
+        max-width: 220px;
+        padding: 10px 34px 10px 12px;
+        box-sizing: border-box;
+    }
+
+    /* asegurar que el contenido principal respete el header fijo */
+    .content { padding-top: calc(64px + 12px); }
+}
+
+/* ---------- FORZAR OVERRIDES MÃ“VIL (colocar al final del archivo) ---------- */
+@media (max-width: 480px) {
+    /* Asegura que tanto modo claro como oscuro respeten el padding mÃ³vil */
+    .header,
+    body.dark .header {
+        padding: 0 !important;
+        height: 64px !important;
+    }
+
+    .header-left,
+    body.dark .header-left {
+        justify-content: flex-start !important;
+        gap: 8px !important;
+        padding-left: 8px !important;
+    }
+    .header-left .toggle-btn {
+        display: inline-flex !important;
+    }
+
+    .header-right,
+    body.dark .header-right {
+        gap: 8px !important;
+        padding-right: 8px !important;
+    }
+
+    .search-box input,
+    body.dark .search-box input {
+        width: calc(100vw - 96px) !important;
+        max-width: 220px !important;
+        padding: 10px 34px 10px 12px !important;
+        box-sizing: border-box !important;
+        font-size: 13px !important;
+    }
+
+    /* Asegura el espacio superior correcto para el contenido */
+    .content,
+    body.dark .content {
+        padding-top: calc(64px + 12px) !important;
+    }
+}
+
+/* Variante ultra-pequeÃ±a */
+@media (max-width: 360px) {
+    .search-box input,
+    body.dark .search-box input {
+        width: calc(100vw - 88px) !important;
+        max-width: 180px !important;
+        padding: 9px 28px 9px 10px !important;
+        font-size: 13px !important;
+    }
+}
+/* ---------- end mobile overrides ---------- */
+
+/* Estilos extraÃ­dos de buslinnes_interface.html */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0,0,0,0.5);
+    z-index: 9999;
+    justify-content: center;
+    align-items: center;
+}
+
+.modal-content-logout {
+    background: #fff;
+    padding: 30px 20px;
+    border-radius: 10px;
+    max-width: 350px;
+    margin: auto;
+    text-align: center;
+    box-shadow: 0 2px 10px #0002;
+}
+
+.modal-title-logout {
+    margin-bottom: 15px;
+    color: var(--primary-color, #8059d4ff);
+}
+
+.modal-text-logout {
+    margin-bottom: 25px;
+    color: #444;
+}
+
+.btn-modal {
+    border: none;
+    padding: 10px 25px;
+    border-radius: 6px;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.btn-modal-yes {
+    background: var(--primary-color, #8059d4ff);
+    color: #fff;
+    margin-right: 10px;
+}
+
+.btn-modal-no {
+    background: #eee;
+    color: var(--primary-color, #8059d4ff);
+}
+
+/* Dark mode para el modal de logout */
+body.dark .modal-content-logout {
+    background: #25212cff;
+    border: 1px solid var(--primary-color, #8059d4ff);
+}
+
+body.dark .modal-title-logout {
+    color: #b39ddb;
+}
+
+body.dark .modal-text-logout {
+    color: #e0e0e0;
+}
+
+body.dark .btn-modal-yes {
+    background: #673ab7;
+}
+
+body.dark .btn-modal-no {
+    background: #332d3b;
+    color: #b39ddb;
+}
+

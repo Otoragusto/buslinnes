@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Documentacion - Buslinnes</title>
+    <!--Favicon-->
+    <link rel="apple-touch-icon" sizes="180x180" href="/buslinnes/assets/img/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="/buslinnes/assets/img/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="/buslinnes/assets/img/favicon-16x16.png">
+    <meta name="theme-color" content="#ffffff">
+    <!--Estilos de la pagina-->
+    <link rel="stylesheet" href="../assets/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="/buslinnes/assets/css/_variables.css">
+    <link rel="stylesheet" href="/buslinnes/assets/css/index.css">
+    <link rel="stylesheet" href="/buslinnes/assets/css/legal-modal.css">
+    <script src="/buslinnes/assets/js/darkmode.js" defer></script>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-container">
+            <div class="logo" aria-label="Volver al inicio">
+                <a href="/buslinnes/index.php">
+                    <i class="fas fa-arrow-left header-back-arrow"></i>
+                </a>
+            </div>
+
+            <div class="header-auth">
+                <button id="darkToggle" class="btn btn-outline" aria-pressed="false" title="Alternar modo oscuro">🌙</button>
+                <a href="/buslinnes/public/login.php" class="btn btn-outline">Entrar</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <main>
+        <section class="hero" aria-labelledby="docs-title">
+            <div class="container hero-container">
+                <div class="hero-content">
+                    <h1 id="docs-title">Documentacion</h1>
+                    <div class="features-grid">
+                        <div class="docs-card docs-card-rutas">
+                            <i class="fas fa-book" aria-hidden="true"></i>
+                            <h3>Guia de Usuario</h3>
+                            <p>Aprende a navegar por la plataforma y utilizar todas sus funciones.</p>
+                        </div>
+                        <div class="docs-card docs-card-analisis">
+                            <i class="fas fa-cogs" aria-hidden="true"></i>
+                            <h3>Configuracion</h3>
+                            <p>Instrucciones para configurar el sistema segun tus necesidades.</p>
+                        </div>
+                        <div class="docs-card docs-card-gestion">
+                            <i class="fas fa-tools" aria-hidden="true"></i>
+                            <h3>Solucion de Problemas</h3>
+                            <p>Resuelve problemas comunes y obten soporte tecnico.</p>
+                        </div>
+                        <div class="docs-card docs-card-usuarios">
+                            <i class="fas fa-code" aria-hidden="true"></i>
+                            <h3>API Reference</h3>
+                            <p>Documentacion tecnica para desarrolladores que integran con nuestra API.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer id="footer" class="site-footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-logo">
+                    <img src="/buslinnes/assets/img/logomorado.png" alt="Logo Buslinnes" class="footer-logo-img">
+                </div>
+                <div class="footer-links">
+                    <div class="footer-column">
+                        <h3>Compania</h3>
+                        <ul>
+                            <li><a href="about.html">Sobre nosotros</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h3>Recursos</h3>
+                        <ul>
+                            <li><a href="docs.html">Documentacion</a></li>
+                            <li><a href="support.html">Soporte</a></li>
+                        </ul>
+                    </div>
+                    <div class="footer-column">
+                        <h3>Contacto</h3>
+                        <ul>
+                            <li><i class="fas fa-map-marker-alt"></i> Av. Tecnologica 123</li>
+                            <li><i class="fas fa-phone"></i> +57 321 321 3210</li>
+                            <li><i class="fas fa-envelope"></i> info@buslinnes.com</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2025 Buslinnes. Todos los derechos reservados.</p>
+                <p><strong><a href="#" class="open-legal-modal" data-tab="tab-privacy">Privacidad</a> | <a href="#" class="open-legal-modal" data-tab="tab-terms">Terminos</a></strong></p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Modal Legal -->
+    <div class="legal-modal-backdrop" id="legal-modal-backdrop"></div>
+    <div class="legal-modal" id="legal-modal" role="dialog" aria-modal="true" aria-labelledby="legal-modal-title">
+        <div class="legal-modal__header">
+            <div class="legal-modal__tabs">
+                <button class="legal-tab-btn active" data-target="tab-privacy">Privacidad</button>
+                <button class="legal-tab-btn" data-target="tab-terms">Terminos</button>
+                <button class="legal-tab-btn" data-target="tab-cookies">Cookies</button>
+            </div>
+            <button class="legal-modal__close" id="legal-modal-close" aria-label="Cerrar modal">&times;</button>
+        </div>
+        <div class="legal-modal__body">
+            <!-- TAB PRIVACIDAD -->
+            <div class="legal-tab-content active" id="tab-privacy">
+                <h1 id="legal-modal-title" style="margin-top:0;">Politica de Privacidad</h1>
+                <p>La presente Politica de Privacidad describe el tratamiento de los datos personales recopilados y gestionados por <strong>Buslinnes</strong>.</p>
+                <details style="margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+                    <summary style="cursor: pointer; font-weight: bold; font-size: 1.1em; display: flex; justify-content: space-between; align-items: center;"><h2 style="margin: 0; font-size: inherit;">1. Ambito de aplicacion y marco normativo</h2><span>▼</span></summary>
+                    <div style="padding-top: 10px;">
+                        <p>Esta Politica aplica a todos los datos personales recolectados, almacenados, usados, transmitidos y/o transferidos por Buslinnes respecto de <strong>pasajeros, conductores, administradores y demas usuarios</strong> del sistema.</p>
+                        <p>El tratamiento de datos personales se realiza en cumplimiento de la <strong>Ley 1581 de 2012</strong>, el <strong>Decreto 1377 de 2013</strong> y las demas normas que las modifiquen, adicionen o sustituyan, asi como de las directrices de la Superintendencia de Industria y Comercio (SIC) en Colombia.</p>
+                    </div>
+                </details>
+                <details style="margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+                    <summary style="cursor: pointer; font-weight: bold; font-size: 1.1em; display: flex; justify-content: space-between; align-items: center;"><h2 style="margin: 0; font-size: inherit;">2. Responsable del tratamiento</h2><span>▼</span></summary>
+                    <div style="padding-top: 10px;">
+                        <p><strong>Nombre comercial:</strong> Buslinnes</p>
+                        <p><strong>Actividad:</strong> Plataforma web para la gestion de flotas de transporte y usuarios asociados.</p>
+                        <p><strong>Direccion:</strong> Av. Tecnologica 123, Colombia</p>
+                        <p><strong>Telefono:</strong> +57 321 321 3210</p>
+                        <p><strong>Correo electronico:</strong> info@buslinnes.com</p>
+                    </div>
+                </details>
+                <details style="margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+                    <summary style="cursor: pointer; font-weight: bold; font-size: 1.1em; display: flex; justify-content: space-between; align-items: center;"><h2 style="margin: 0; font-size: inherit;">3. Datos personales recopilados</h2><span>▼</span></summary>
+                    <div style="padding-top: 10px;">
+                        <ul>
+                            <li><strong>Datos de identificacion:</strong> nombre completo, tipo y numero de documento de identidad.</li>
+                            <li><strong>Datos de contacto:</strong> numero de telefono, correo electronico.</li>
+                            <li><strong>Datos de perfil y rol:</strong> informacion asociada al rol.</li>
+                            <li><strong>Datos de uso:</strong> registros de acceso, rutas consultadas, interacciones.</li>
+                        </ul>
+                    </div>
+                </details>
+                <details style="margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+                    <summary style="cursor: pointer; font-weight: bold; font-size: 1.1em; display: flex; justify-content: space-between; align-items: center;"><h2 style="margin: 0; font-size: inherit;">4. Finalidades del tratamiento</h2><span>▼</span></summary>
+                    <div style="padding-top: 10px;">
+                        <ul>
+                            <li><strong>Prestacion del servicio:</strong> permitir el registro y autenticacion de usuarios.</li>
+                            <li><strong>Gestion de la relacion contractual:</strong> comunicacion y soporte tecnico.</li>
+                            <li><strong>Seguridad:</strong> validacion de identidad y monitoreo de actividades.</li>
+                        </ul>
+                    </div>
+                </details>
+                <details style="margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+                    <summary style="cursor: pointer; font-weight: bold; font-size: 1.1em; display: flex; justify-content: space-between; align-items: center;"><h2 style="margin: 0; font-size: inherit;">5. Derechos de los titulares</h2><span>▼</span></summary>
+                    <div style="padding-top: 10px;">
+                        <p>Conocer, actualizar, rectificar y suprimir sus datos personales. Revocar la autorizacion otorgada para el tratamiento de datos. Presentar quejas ante la Superintendencia de Industria y Comercio.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- TAB TERMINOS -->
+            <div class="legal-tab-content" id="tab-terms">
+                <h1 style="margin-top:0;">Terminos y Condiciones de Buslinnes</h1>
+                <p>El presente documento establece los Terminos y Condiciones que regulan el acceso y uso de la plataforma web <strong>Buslinnes</strong> destinada a la gestion de sistemas de transporte.</p>
+                <details style="margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+                    <summary style="cursor: pointer; font-weight: bold; font-size: 1.1em; display: flex; justify-content: space-between; align-items: center;"><h2 style="margin: 0; font-size: inherit;">1. Aceptacion de los Terminos</h2><span>▼</span></summary>
+                    <div style="padding-top: 10px;">
+                        <p>Al acceder, registrarse o utilizar la Plataforma, el usuario manifiesta haber leido, comprendido y aceptado integramente estos Terminos y Condiciones.</p>
+                    </div>
+                </details>
+                <details style="margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+                    <summary style="cursor: pointer; font-weight: bold; font-size: 1.1em; display: flex; justify-content: space-between; align-items: center;"><h2 style="margin: 0; font-size: inherit;">2. Condiciones de uso de la Plataforma</h2><span>▼</span></summary>
+                    <div style="padding-top: 10px;">
+                        <p>El Usuario se compromete a:</p>
+                        <ul>
+                            <li>Utilizar la Plataforma unicamente para fines licitos y autorizados.</li>
+                            <li>Proporcionar informacion veraz, completa y actualizada en los formularios.</li>
+                            <li>No intentar vulnerar, interferir o interrumpir el funcionamiento de la Plataforma.</li>
+                            <li>No utilizar la Plataforma para fines fraudulentos, abusivos o contrarios a la ley.</li>
+                        </ul>
+                    </div>
+                </details>
+                <details style="margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+                    <summary style="cursor: pointer; font-weight: bold; font-size: 1.1em; display: flex; justify-content: space-between; align-items: center;"><h2 style="margin: 0; font-size: inherit;">3. Responsabilidades del Usuario</h2><span>▼</span></summary>
+                    <div style="padding-top: 10px;">
+                        <ul>
+                            <li>Mantener la confidencialidad de sus credenciales de acceso.</li>
+                            <li>Notificar de inmediato a Buslinnes en caso de uso no autorizado.</li>
+                            <li>Abstenerse de compartir sus credenciales con terceros.</li>
+                        </ul>
+                    </div>
+                </details>
+                <details style="margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+                    <summary style="cursor: pointer; font-weight: bold; font-size: 1.1em; display: flex; justify-content: space-between; align-items: center;"><h2 style="margin: 0; font-size: inherit;">4. Alcance y limitacion de responsabilidad</h2><span>▼</span></summary>
+                    <div style="padding-top: 10px;">
+                        <p>Buslinnes se compromete a realizar esfuerzos razonables para mantener la disponibilidad de la Plataforma. No sera responsable por danos indirectos, incidentales, perdida de informacion o utilidades derivadas del uso de la misma.</p>
+                    </div>
+                </details>
+                <details style="margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+                    <summary style="cursor: pointer; font-weight: bold; font-size: 1.1em; display: flex; justify-content: space-between; align-items: center;"><h2 style="margin: 0; font-size: inherit;">5. Legislacion aplicable y jurisdiccion</h2><span>▼</span></summary>
+                    <div style="padding-top: 10px;">
+                        <p>Estos Terminos y Condiciones se rigen por las leyes de la <strong>Republica de Colombia</strong>. Cualquier controversia sera sometida a los jueces competentes.</p>
+                    </div>
+                </details>
+            </div>
+
+            <!-- TAB COOKIES -->
+            <div class="legal-tab-content" id="tab-cookies">
+                <h1 style="margin-top:0;">Politica de Cookies de Buslinnes</h1>
+                <p>La presente Politica de Cookies explica que son las cookies, como las utiliza la Plataforma y las opciones de gestion disponibles para los usuarios.</p>
+                <details style="margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+                    <summary style="cursor: pointer; font-weight: bold; font-size: 1.1em; display: flex; justify-content: space-between; align-items: center;"><h2 style="margin: 0; font-size: inherit;">1. Que son las cookies?</h2><span>▼</span></summary>
+                    <div style="padding-top: 10px;">
+                        <p>Las cookies son pequenos archivos de texto que se almacenan en el dispositivo del usuario cuando navega por sitios web o utiliza aplicaciones para recordar informacion o preferencias de uso.</p>
+                    </div>
+                </details>
+                <details style="margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+                    <summary style="cursor: pointer; font-weight: bold; font-size: 1.1em; display: flex; justify-content: space-between; align-items: center;"><h2 style="margin: 0; font-size: inherit;">2. Tipos de cookies utilizadas</h2><span>▼</span></summary>
+                    <div style="padding-top: 10px;">
+                        <ul>
+                            <li><strong>Estrictamente necesarias:</strong> esenciales para el funcionamiento basico, inicio de sesion seguro, etc.</li>
+                            <li><strong>Preferencia o personalizacion:</strong> permiten recordar configuracion visual o de idioma.</li>
+                            <li><strong>Analisis o rendimiento:</strong> para cuantificar y analizar estadisticamente el uso de la Plataforma.</li>
+                        </ul>
+                    </div>
+                </details>
+                <details style="margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+                    <summary style="cursor: pointer; font-weight: bold; font-size: 1.1em; display: flex; justify-content: space-between; align-items: center;"><h2 style="margin: 0; font-size: inherit;">3. Finalidades del uso de cookies</h2><span>▼</span></summary>
+                    <div style="padding-top: 10px;">
+                        <ul>
+                            <li>Garantizar el funcionamiento seguro y estable de la Plataforma.</li>
+                            <li>Recordar sesiones iniciadas y parametros de configuracion.</li>
+                            <li>Mejorar la usabilidad y experiencia.</li>
+                            <li>Analizar el trafico de red de forma agregada.</li>
+                        </ul>
+                    </div>
+                </details>
+                <details style="margin-bottom: 15px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
+                    <summary style="cursor: pointer; font-weight: bold; font-size: 1.1em; display: flex; justify-content: space-between; align-items: center;"><h2 style="margin: 0; font-size: inherit;">4. Gestion y desactivacion de cookies</h2><span>▼</span></summary>
+                    <div style="padding-top: 10px;">
+                        <p>El usuario puede configurar su navegador o dispositivo para aceptar o rechazar cookies, asi como para eliminarlas. Si se desactivan o eliminan, algunas funcionalidades pueden no funcionar o verse limitadas.</p>
+                    </div>
+                </details>
+            </div>
+        </div>
+    </div>
+
+    <script src="/buslinnes/assets/js/legal-modal.js" defer></script>
+    <script src="/buslinnes/assets/js/index.js" defer></script>
+</body>
+</html>
